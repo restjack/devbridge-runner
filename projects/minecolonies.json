@@ -1,0 +1,10 @@
+{
+  "about": "MineColonies 26.1.2 port: dev client from the minecolonies repo (BlockUI, Structurize, Domum, MultiPiston come from mavenLocal).",
+  "repo": "E:/Modding/MineColonies-26.1.2/minecolonies",
+  "runDir": "runs/client",
+  "gradleTask": "runClient",
+  "javaHome": "E:/Modding/jdk-25",
+  "port": 8611,
+  "devbridgeJar": "E:/Modding/devbridge/build/libs/devbridge-26.1.2-0.6.0.jar",
+  "scripts": ["minecolonies-smoke.json"]
+}

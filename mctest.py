@@ -1,8 +1,11 @@
 """Run a JSON step script against a Minecraft dev client that has the devbridge mod loaded.
 
 Usage:
-    python mctest.py --prep RUN_DIR        (game closed: mute + no tutorial toast)
-    python mctest.py SCRIPT.json --port 8611 [--out DIR]
+    python mctest.py run PROJECT [--scripts a.json b.json] [--keep-open]
+                                           (everything: prep, launch, world, scripts, close, summary;
+                                            config in projects/PROJECT.json)
+    python mctest.py --prep RUN_DIR        (game closed: mute, no tutorial, fixed 1280x720 window)
+    python mctest.py SCRIPT.json --port 8611 [--out DIR]   (one script, game already running)
 
 Each step is one object with one verb key (plus optional "note", "optional"):
     {"cmd": "give @s minecraft:stone", "expect": "Gave"}  server command as the player
@@ -26,6 +29,7 @@ Exit code 1 if any non-optional step failed.
 import argparse
 import datetime
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -157,7 +161,16 @@ def prep(run_dir):
         print(f"note: {fml} not there yet (never launched); run --prep again after the first launch")
 
 
+HERE = Path(__file__).parent
+
+
+def stamp_now():
+    return datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "run":
+        return run_project(sys.argv[2:])
     ap = argparse.ArgumentParser()
     ap.add_argument("script", nargs="?")
     ap.add_argument("--port", type=int)
@@ -169,22 +182,175 @@ def main():
         return prep(a.prep)
     if not (a.script and a.port):
         ap.error("script and --port are required")
-
     script = Path(a.script)
+    out = Path(a.out or HERE / "results" / f"{script.stem}-{stamp_now()}")
+    passed, total = run_script(script, a.port, out)
+    sys.exit(0 if passed == total else 1)
+
+
+# ---------------------------------------------------------------- one-command project run
+
+def find_widget(node, type_part):
+    """Depth-first search of devbridge's widget tree for a widget whose type contains type_part."""
+    if isinstance(node, dict):
+        if type_part in str(node.get("type", "")):
+            return node
+        node = list(node.values())
+    if isinstance(node, list):
+        for child in node:
+            hit = find_widget(child, type_part)
+            if hit:
+                return hit
+    return None
+
+
+def enter_world(port, run_dir, seconds=300):
+    """From whatever screen the client is on, get into a loaded world with no screen open.
+    Opens the first saved world; with none saved, makes one with the dev title screen's
+    "Create Test World" button (creative, commands on)."""
+    has_world = any((d / "level.dat").exists() for d in (Path(run_dir) / "saves").glob("*"))
+    end = time.time() + seconds
+    screen = "?"
+    while time.time() < end:
+        ok, ping = gb(port, "ping", timeout=15)
+        ok2, scr = gb(port, "screen", timeout=15)
+        if not (ok and ok2):
+            time.sleep(3)
+            continue
+        screen = str(scr.get("screen"))
+        if ping.get("world") and screen in ("None", ""):
+            return True, ping.get("worldName", "")
+        if "AccessibilityOnboarding" in screen:
+            gb(port, "click", "--text", "Continue")
+        elif screen.endswith(".TitleScreen"):
+            gb(port, "click", "--text", "Singleplayer" if has_world else "Create Test World")
+        elif "SelectWorldScreen" in screen:
+            entry = find_widget(scr.get("widgets"), "WorldListEntry")
+            if entry is None:
+                return False, "world list is empty although saves/ has a world"
+            gb(port, "click", str(entry["centerX"]), str(entry["centerY"]))
+            time.sleep(1)
+            gb(port, "click", "--text", "Play Selected World")
+        elif "CreateWorldScreen" in screen:
+            gb(port, "click", "--text", "Create New World")
+        # anything else (loading, "Joining world", progress screens): just wait
+        time.sleep(3)
+    return False, f"no world after {seconds}s; stuck on screen {screen}"
+
+
+def wait_for_bridge(port, proc, seconds, log):
+    end = time.time() + seconds
+    while time.time() < end:
+        if proc.poll() is not None:
+            tail = Path(log).read_text(encoding="utf-8", errors="replace").splitlines()[-25:]
+            return False, "game/gradle exited before devbridge answered:\n" + "\n".join(tail)
+        ok, _ = gb(port, "ping", timeout=10)
+        if ok:
+            return True, ""
+        time.sleep(5)
+    return False, f"devbridge did not answer within {seconds}s"
+
+
+def stop_game(port, proc):
+    gb(port, "stop", timeout=30)
+    try:
+        proc.wait(timeout=180)
+    except subprocess.TimeoutExpired:
+        # gradle + the client JVM: kill the whole tree
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+
+
+def run_project(argv):
+    """`mctest.py run <project>`: prep, launch the dev client, enter the world, run the project's
+    scripts, close the game, write results/<project>-<time>/summary.md. Config: projects/<name>.json."""
+    ap = argparse.ArgumentParser(prog="mctest.py run")
+    ap.add_argument("project", help="name of projects/<name>.json, or a path to one")
+    ap.add_argument("--scripts", nargs="*", help="override the config's script list")
+    ap.add_argument("--keep-open", action="store_true", help="leave the game running afterwards")
+    a = ap.parse_args(argv)
+    cfg_path = Path(a.project) if a.project.endswith(".json") else HERE / "projects" / f"{a.project}.json"
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    repo, port = Path(cfg["repo"]), int(cfg["port"])
+    run_dir = repo / cfg.get("runDir", "run/client")
+    scripts = a.scripts or cfg["scripts"]
+
+    if gb(port, "ping", timeout=10)[0]:
+        sys.exit(f"something already answers on port {port}: close that game first")
+
+    mods = run_dir / "mods"
+    mods.mkdir(parents=True, exist_ok=True)
+    jar = Path(cfg["devbridgeJar"])
+    if not (mods / jar.name).exists():
+        for old in mods.glob("devbridge-*.jar"):
+            old.unlink()  # a different devbridge version: two copies would crash on duplicate mod id
+        shutil.copy2(jar, mods / jar.name)
+        print(f"installed {jar.name} into {mods}")
+    prep(run_dir)
+
+    out = HERE / "results" / f"{cfg_path.stem}-{stamp_now()}"
+    out.mkdir(parents=True, exist_ok=True)
+    log = out / "game.log"
+    env = dict(os.environ, JAVA_TOOL_OPTIONS=f"-Ddevbridge.port={port}")
+    if cfg.get("javaHome"):
+        env["JAVA_HOME"] = cfg["javaHome"]
+    task = cfg.get("gradleTask", "runClient")
+    print(f"launching {task} in {repo} (log: {log})")
+    with open(log, "w", encoding="utf-8") as lf:
+        proc = subprocess.Popen(["cmd", "/c", str(repo / "gradlew.bat"), task, "--no-daemon", "--console=plain"],
+                                cwd=repo, env=env, stdout=lf, stderr=subprocess.STDOUT)
+    results = []
+    try:
+        ok, why = wait_for_bridge(port, proc, cfg.get("bootSeconds", 900), log)
+        if ok:
+            print("client up; entering world")
+            ok, why = enter_world(port, run_dir)
+        if not ok:
+            results.append(("(launch)", 0, 1, why))
+        else:
+            print(f"in world {why!r}")
+            for s in scripts:
+                sp = Path(s) if Path(s).is_file() else HERE / "scripts" / s
+                passed, total = run_script(sp, port, out / sp.stem)
+                results.append((sp.name, passed, total, ""))
+                if not gb(port, "ping", timeout=10)[0]:
+                    results.append(("(game died)", 0, 1, "client stopped answering; see the script report"))
+                    break
+    finally:
+        if a.keep_open and proc.poll() is None:
+            print("leaving the game open (--keep-open)")
+        else:
+            stop_game(port, proc)
+
+    good = all(p == t for _, p, t, _ in results)
+    md = [f"# {cfg_path.stem} run — {out.name}", "", f"**{'PASS' if good else 'FAIL'}**", "",
+          "| Script | Passed | Report |", "|---|---|---|"]
+    for name, p, t, why in results:
+        link = f"[report]({Path(name).stem}/report.md)" if not why else why.replace("\n", " ")[:300]
+        md.append(f"| {name} | {p}/{t} | {link} |")
+    md.append(f"\nGame log: `game.log`")
+    (out / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print("\n".join(md[2:]))
+    print(f"-> {out}")
+    sys.exit(0 if good else 1)
+
+
+def run_script(script, port, out):
+    """Run one step script against an already-running client. Returns (passed, total)."""
+    script = Path(script)
     steps = json.loads(script.read_text(encoding="utf-8"))["steps"]
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    out = Path(a.out or Path(__file__).parent / "results" / f"{script.stem}-{stamp}")
+    stamp = stamp_now()
+    out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
 
-    ok, ping = gb(a.port, "ping", timeout=15)
+    ok, ping = gb(port, "ping", timeout=15)
     if not ok:
-        sys.exit(f"no devbridge on port {a.port}: {ping}")
+        sys.exit(f"no devbridge on port {port}: {ping}")
 
     rows, failed = [], 0
     for n, step in enumerate(steps, 1):
         t = time.time()
         try:
-            good, detail = run_step(a.port, step, out, n)
+            good, detail = run_step(port, step, out, n)
         except Exception as e:  # a crashed step is a failed step, the run goes on
             good, detail = False, f"{type(e).__name__}: {e}"
         hard_fail = not good and not step.get("optional")
@@ -220,7 +386,7 @@ def main():
         md.append(f"| {r['n']} | {r['result']} | {step} | {detail} |")
     (out / "report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"\n{len(rows) - failed}/{len(rows)} passed -> {out}")
-    sys.exit(1 if failed else 0)
+    return len(rows) - failed, len(rows)
 
 
 if __name__ == "__main__":
