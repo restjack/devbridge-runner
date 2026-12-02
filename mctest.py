@@ -1,6 +1,7 @@
 """Run a JSON step script against a Minecraft dev client that has the devbridge mod loaded.
 
 Usage:
+    python mctest.py --prep RUN_DIR        (game closed: mute + no tutorial toast)
     python mctest.py SCRIPT.json --port 8611 [--out DIR]
 
 Each step is one object with one verb key (plus optional "note", "optional"):
@@ -111,12 +112,36 @@ def run_step(port, step, out, n):
     return False, f"unknown step: {step}"
 
 
+TEST_OPTIONS = {"soundCategory_master": "0.0", "tutorialStep": "none"}
+
+
+def prep(run_dir):
+    """Mute the game and skip the tutorial toast. Run while the game is CLOSED: it rewrites
+    options.txt on exit. A run folder without options.txt yet (never launched) gets a new one."""
+    path = Path(run_dir) / "options.txt"
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    todo = dict(TEST_OPTIONS)
+    for i, line in enumerate(lines):
+        key = line.split(":", 1)[0]
+        if key in todo:
+            lines[i] = f"{key}:{todo.pop(key)}"
+    lines += [f"{k}:{v}" for k, v in todo.items()]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"prepped {path}: " + ", ".join(f"{k}={v}" for k, v in TEST_OPTIONS.items()))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("script")
-    ap.add_argument("--port", type=int, required=True)
+    ap.add_argument("script", nargs="?")
+    ap.add_argument("--port", type=int)
     ap.add_argument("--out", help="report folder (default: results/<script>-<time>)")
+    ap.add_argument("--prep", metavar="RUN_DIR",
+                    help="mute + no tutorial in RUN_DIR/options.txt (game closed), then exit")
     a = ap.parse_args()
+    if a.prep:
+        return prep(a.prep)
+    if not (a.script and a.port):
+        ap.error("script and --port are required")
 
     script = Path(a.script)
     steps = json.loads(script.read_text(encoding="utf-8"))["steps"]
