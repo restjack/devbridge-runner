@@ -1,3 +1,6 @@
 results/
 __pycache__/
 templates/
+baselines/
+projects/*.json
+!projects/*.example.json

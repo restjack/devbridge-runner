@@ -1,0 +1,12 @@
+{
+  "about": "Example: MineColonies NeoForge 26.1.2 dev client (its libraries come from mavenLocal). Copy to minecolonies.json and set the paths.",
+  "repo": "C:/dev/minecolonies",
+  "runDir": "runs/client",
+  "gradleTask": "runClient",
+  "javaHome": "C:/jdks/jdk-25",
+  "port": 8611,
+  "devbridgeJar": "C:/dev/devbridge/build/libs/devbridge-26.1.2-0.6.0.jar",
+  "scripts": [
+    "minecolonies-smoke.json"
+  ]
+}

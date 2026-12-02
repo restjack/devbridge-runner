@@ -1,15 +1,18 @@
 """Run a JSON step script against a Minecraft dev client that has the devbridge mod loaded.
 
 Usage:
-    python mctest.py run PROJECT [--scripts a.json b.json] [--keep-open]
-                                           (everything: prep, launch, world, scripts, close, summary;
-                                            config in projects/PROJECT.json)
+    python mctest.py run PROJECT [--scripts a.json b.json] [--keep-open] [--accept-log] [--make-template]
+                                           (everything: prep, world from template, launch, scripts,
+                                            close, log scan, summary; config in projects/PROJECT.json)
+    python mctest.py scanlog LOG BASELINE [--accept]   (log scan on any latest.log)
     python mctest.py --prep RUN_DIR        (game closed: mute, no tutorial, fixed 1280x720 window)
     python mctest.py SCRIPT.json --port 8611 [--out DIR]   (one script, game already running)
 
 Each step is one object with one verb key (plus optional "note", "optional"):
     {"cmd": "give @s minecraft:stone", "expect": "Gave"}  server command as the player
-    {"shot": "name"}                                     screenshot, copied into the report folder
+    {"shot": "name"}                                     screenshot, copied into the report folder;
+                                                         fails on missing-texture magenta
+                                                         unless "allowMagenta": true
     {"click": "Button label"} / {"click": [x, y]}        GUI click (label = vanilla widgets only;
                                                          x,y = GUI coords = screenshot px / 2 after
                                                          --prep; the only way into BlockUI windows)
@@ -311,7 +314,8 @@ def log_signatures(text):
             sig = f"EXC {line}"
         else:
             continue
-        sig = re.sub(r"[0-9]+", "#", sig.strip())
+        sig = re.sub(r"@[0-9a-f]{4,}\b", "@#", sig.strip())  # object hashes (Type@1f3d5e)
+        sig = re.sub(r"[0-9]+", "#", sig)
         sig = re.sub(r"/blueprints/([^/]+)/[^/]+/", r"/blueprints/\1/*/", sig)[:300]  # style pack is random per colony
         if sig not in sigs:
             sigs.append(sig)
@@ -387,6 +391,8 @@ def run_project(argv):
                          "then keep that world as templates/<project>/ for every later run")
     a = ap.parse_args(argv)
     cfg_path = Path(a.project) if a.project.endswith(".json") else HERE / "projects" / f"{a.project}.json"
+    if not cfg_path.is_file():
+        sys.exit(f"no {cfg_path}: copy projects/<name>.example.json to it and set your paths")
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     repo, port = Path(cfg["repo"]), int(cfg["port"])
     run_dir = repo / cfg.get("runDir", "run/client")
