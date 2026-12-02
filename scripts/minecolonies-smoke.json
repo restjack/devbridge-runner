@@ -1,0 +1,47 @@
+{
+  "about": "MineColonies 26.1.2 visual smoke test. Needs a loaded creative world with commands on (see README: first run).",
+  "steps": [
+    {"waitWorld": 180, "note": "world loaded, no screen open", "stopOnFail": true},
+    {"cmd": "time set noon"},
+    {"cmd": "weather clear"},
+    {"cmd": "fill -16 150 -16 16 150 16 minecraft:grass_block", "note": "test platform (fails harmlessly if already there)", "optional": true},
+    {"cmd": "fill -16 151 -16 16 165 16 minecraft:air", "optional": true},
+    {"cmd": "tp @s 0 151 10 180 20"},
+    {"cmd": "clear @s", "optional": true},
+    {"hud": false},
+
+    {"note": "hut block models, row of 6",
+     "cmd": "setblock -5 151 0 minecolonies:blockhuttownhall"},
+    {"cmd": "setblock -3 151 0 minecolonies:blockhutbuilder"},
+    {"cmd": "setblock -1 151 0 minecolonies:blockhutfarmer"},
+    {"cmd": "setblock 1 151 0 minecolonies:blockhutalchemist"},
+    {"cmd": "setblock 3 151 0 minecolonies:blockhutenchanter"},
+    {"cmd": "setblock 5 151 0 minecolonies:blockhutlumberjack"},
+    {"cmd": "setblock -3 151 3 minecolonies:blockminecoloniesrack"},
+    {"cmd": "setblock 0 151 3 minecolonies:barrel_block"},
+    {"cmd": "setblock 3 151 3 minecolonies:blockpostbox"},
+    {"wait": 2},
+    {"shot": "hut_blocks"},
+    {"hud": true},
+
+    {"note": "held item renderers",
+     "cmd": "give @s minecolonies:blockhuttownhall"},
+    {"cmd": "give @s structurize:sceptergold"},
+    {"wait": 1},
+    {"shot": "held_townhall"},
+
+    {"note": "Town Hall use opens the BlockUI build-tool prompt",
+     "cmd": "tp @s 0 151 12 180 40"},
+    {"use": true},
+    {"screen": "BOScreen"},
+    {"shot": "buildtool_prompt"},
+    {"key": "escape"},
+    {"screen": "none"},
+
+    {"note": "vanilla GUI sanity: inventory",
+     "key": "e"},
+    {"screen": "Inventory"},
+    {"shot": "inventory"},
+    {"key": "escape"}
+  ]
+}
