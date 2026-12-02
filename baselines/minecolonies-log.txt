@@ -1,6 +1,4 @@
-ERROR Render thread: [mezz.jei.library.plugins.vanilla.ingredients.ItemStackListFactory/]: Item Group crashed while building contents. Items from this group will be missing from the JEI ingredient list: Domum Ornamentum (DO)
 EXC java.lang.RuntimeException: Colony with ID # could not be found in this dimension!
-EXC java.util.ConcurrentModificationException
 WARN Render thread: [net.minecraft.client.renderer.texture.TextureManager/]: Missing resource structurize:e_/modding/minecolonies-#.#.#/minecolonies/build/resources/main/blueprints/minecolonies/*/agriculture/icon.png referenced from structurize:e_/modding/minecolonies-#.#.#/minecolonies/build/resour
 WARN Render thread: [net.minecraft.client.renderer.texture.TextureManager/]: Missing resource structurize:e_/modding/minecolonies-#.#.#/minecolonies/build/resources/main/blueprints/minecolonies/*/agriculture/icon_disabled.png referenced from structurize:e_/modding/minecolonies-#.#.#/minecolonies/bui
 WARN Render thread: [net.minecraft.client.renderer.texture.TextureManager/]: Missing resource structurize:e_/modding/minecolonies-#.#.#/minecolonies/build/resources/main/blueprints/minecolonies/*/craftsmanship/icon.png referenced from structurize:e_/modding/minecolonies-#.#.#/minecolonies/build/reso
