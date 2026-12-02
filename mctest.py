@@ -76,6 +76,22 @@ def run_cmd(port, step):
     return True, text
 
 
+# Missing-texture checkerboard = pure magenta (248,0,248) + black; lighting only scales it, green stays ~0.
+# Real magenta things (wool, allium, shulkers) carry green, so they don't count. 64 px = one 8x8 block.
+MAGENTA_MIN = 64
+
+
+def magenta_pixels(png):
+    """Returns (count, (x, y) centre of them) of missing-texture magenta pixels in a screenshot."""
+    from PIL import Image
+    img = Image.open(png).convert("RGB")
+    w = img.width
+    hits = [i for i, (r, g, b) in enumerate(img.getdata()) if g <= 12 and r >= 90 and b >= 90 and abs(r - b) <= 25]
+    if not hits:
+        return 0, None
+    return len(hits), (sum(i % w for i in hits) // len(hits), sum(i // w for i in hits) // len(hits))
+
+
 def run_step(port, step, out, n):
     if "cmd" in step:
         # "retry": N = keep re-running for up to N seconds until it passes (wait for a condition)
@@ -91,6 +107,9 @@ def run_step(port, step, out, n):
             return False, r
         dest = out / f"{n:02d}-{step['shot']}.png"
         shutil.copyfile(r["path"], dest)
+        bad, where = magenta_pixels(dest)
+        if bad >= MAGENTA_MIN and not step.get("allowMagenta"):
+            return False, f"{dest.name}: missing texture? {bad} magenta px, centre {where}"
         return True, dest.name
     if "click" in step:
         c = step["click"]
@@ -314,6 +333,46 @@ def scan_log(log, baseline, accept=False):
     return [s for s in sigs if s not in known], ""
 
 
+COPY_MARK = ".mctest-copy"   # in a saves/ world = made by us from the template, safe to throw away
+
+
+def clear_saves(run_dir):
+    """Empty saves/: our template copies are deleted, anything else is moved to saves-archived-<time>/."""
+    saves = run_dir / "saves"
+    saves.mkdir(parents=True, exist_ok=True)
+    for w in [w for w in saves.iterdir() if w.is_dir()]:
+        if (w / COPY_MARK).exists():
+            shutil.rmtree(w)
+        else:
+            archive = run_dir / f"saves-archived-{stamp_now()}"
+            archive.mkdir(exist_ok=True)
+            shutil.move(str(w), str(archive / w.name))
+            print(f"archived world {w.name} to {archive}")
+
+
+def restore_template(run_dir, tpl):
+    clear_saves(run_dir)
+    for t in tpl.iterdir():
+        if t.is_dir():
+            shutil.copytree(t, run_dir / "saves" / t.name)
+            (run_dir / "saves" / t.name / COPY_MARK).write_text(f"copy of {t}\n")
+            print(f"world reset from template {t}")
+
+
+def save_template(run_dir, tpl):
+    worlds = sorted((d for d in (run_dir / "saves").iterdir() if (d / "level.dat").exists()),
+                    key=lambda d: (d / "level.dat").stat().st_mtime)
+    if not worlds:
+        return "no world in saves/ to keep as template"
+    if tpl.exists():
+        old = HERE / "templates" / "old" / f"{tpl.name}-{stamp_now()}"
+        old.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(tpl), str(old))
+    shutil.copytree(worlds[-1], tpl / worlds[-1].name, ignore=shutil.ignore_patterns("session.lock", COPY_MARK))
+    (worlds[-1] / COPY_MARK).write_text("kept as template; this copy is disposable\n")
+    return f"world template saved: {tpl / worlds[-1].name}"
+
+
 def run_project(argv):
     """`mctest.py run <project>`: prep, launch the dev client, enter the world, run the project's
     scripts, close the game, write results/<project>-<time>/summary.md. Config: projects/<name>.json."""
@@ -323,6 +382,9 @@ def run_project(argv):
     ap.add_argument("--keep-open", action="store_true", help="leave the game running afterwards")
     ap.add_argument("--accept-log", action="store_true",
                     help="add this run's log errors/warnings to the baseline instead of failing on them")
+    ap.add_argument("--make-template", action="store_true",
+                    help="start from a brand-new world, run the scripts (use the setup script), "
+                         "then keep that world as templates/<project>/ for every later run")
     a = ap.parse_args(argv)
     cfg_path = Path(a.project) if a.project.endswith(".json") else HERE / "projects" / f"{a.project}.json"
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
@@ -342,8 +404,16 @@ def run_project(argv):
         shutil.copy2(jar, mods / jar.name)
         print(f"installed {jar.name} into {mods}")
     prep(run_dir)
+    tpl = HERE / "templates" / cfg_path.stem
+    if a.make_template:
+        clear_saves(run_dir)   # the title screen's "Create Test World" then makes a fresh one
+    elif tpl.is_dir():
+        restore_template(run_dir, tpl)
+    else:
+        print(f"no world template ({tpl}); using saves/ as is. Make one: "
+              f"run {cfg_path.stem} --scripts <setup script> --make-template")
 
-    out = HERE / "results" / f"{cfg_path.stem}-{stamp_now()}"
+    out =HERE / "results" / f"{cfg_path.stem}-{stamp_now()}"
     out.mkdir(parents=True, exist_ok=True)
     log = out / "game.log"
     env = dict(os.environ, JAVA_TOOL_OPTIONS=f"-Ddevbridge.port={port}")
@@ -377,7 +447,14 @@ def run_project(argv):
         else:
             stop_game(port, proc)
 
-    latest = run_dir / "logs" / "latest.log"
+    if a.make_template:
+        if results and all(p == t for _, p, t, _ in results) and proc.poll() is not None:
+            note_tpl = save_template(run_dir, tpl)
+        else:
+            note_tpl = "template NOT saved: the run failed or the game is still open"
+        print(note_tpl)
+
+    latest =run_dir / "logs" / "latest.log"
     if latest.is_file():
         shutil.copy2(latest, out / "latest.log")
     new, note = scan_log(out / "latest.log", HERE / "baselines" / f"{cfg_path.stem}-log.txt", a.accept_log)
@@ -391,6 +468,8 @@ def run_project(argv):
     md.append(f"| log scan | {'FAIL' if new else 'ok'} | {len(new)} new error/warning lines |")
     if note:
         md.append(f"\n{note}")
+    if a.make_template:
+        md.append(f"\n{note_tpl}")
     if new:
         md += ["", "## New log lines (not in the baseline)", "",
                "Real problem → fix it. Known/harmless → rerun with `--accept-log`.", ""]

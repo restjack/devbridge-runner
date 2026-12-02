@@ -1,0 +1,15 @@
+{
+  "about": "Builds the MineColonies test world once; kept as the world template: mctest.py run minecolonies --scripts minecolonies-setup.json --make-template. Every later run starts from a copy of it.",
+  "steps": [
+    {"waitWorld": 180, "stopOnFail": true},
+    {"cmd": "gamemode creative"},
+    {"cmd": "time set noon"},
+    {"cmd": "weather clear"},
+    {"cmd": "fill -24 150 -24 24 150 24 minecraft:grass_block", "note": "test platform"},
+    {"cmd": "fill -24 151 -24 24 163 24 minecraft:air", "optional": true},
+    {"cmd": "fill -24 164 -24 24 176 24 minecraft:air", "optional": true},
+    {"cmd": "kill @e[type=!minecraft:player,distance=..60]", "optional": true},
+    {"cmd": "clear @s", "optional": true},
+    {"cmd": "tp @s 0 151 6 180 20"}
+  ]
+}
