@@ -171,6 +171,17 @@ def stamp_now():
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "run":
         return run_project(sys.argv[2:])
+    if len(sys.argv) > 1 and sys.argv[1] == "scanlog":
+        sp = argparse.ArgumentParser(prog="mctest.py scanlog")
+        sp.add_argument("log")
+        sp.add_argument("baseline")
+        sp.add_argument("--accept", action="store_true")
+        s = sp.parse_args(sys.argv[2:])
+        new, note = scan_log(s.log, s.baseline, s.accept)
+        print(note or f"{len(new)} new lines")
+        for line in new:
+            print("  " + line)
+        sys.exit(1 if new else 0)
     ap = argparse.ArgumentParser()
     ap.add_argument("script", nargs="?")
     ap.add_argument("--port", type=int)
@@ -260,6 +271,49 @@ def stop_game(port, proc):
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
 
 
+# Lines worth failing a run over: ERROR/FATAL, bare exception lines, and WARNs that mean broken
+# models/textures/resources. Each becomes a signature (no timestamp, digits -> #) compared to a
+# per-project baseline, so only NEW problems fail the run.
+BAD_WARN = re.compile(r"missing (block |item )?model|missing resource|missing texture|unable to (load|resolve)"
+                      r"|exception loading|failed to load|couldn't load", re.I)
+LOG_LINE = re.compile(r"^\[[^\]]*\] \[([^\]]*)/(\w+)\] (.*)$")
+
+
+def log_signatures(text):
+    sigs = []
+    for line in text.splitlines():
+        m = LOG_LINE.match(line)
+        if m:
+            thread, level, rest = m.groups()
+            if not (level in ("ERROR", "FATAL") or (level == "WARN" and BAD_WARN.search(rest))):
+                continue
+            sig = f"{level} {re.sub(r'[0-9]+', '#', thread)}: {rest}"
+        elif re.match(r"^[\w.$]+(Exception|Error)\b", line):
+            sig = f"EXC {line}"
+        else:
+            continue
+        sig = re.sub(r"[0-9]+", "#", sig.strip())
+        sig = re.sub(r"/blueprints/([^/]+)/[^/]+/", r"/blueprints/\1/*/", sig)[:300]  # style pack is random per colony
+        if sig not in sigs:
+            sigs.append(sig)
+    return sigs
+
+
+def scan_log(log, baseline, accept=False):
+    """Returns (new_signatures, note). accept=True (or no baseline yet) writes the baseline instead."""
+    log, baseline = Path(log), Path(baseline)
+    if not log.is_file():
+        return [f"no game log at {log}"], ""
+    sigs = log_signatures(log.read_text(encoding="utf-8", errors="replace"))
+    if accept or not baseline.is_file():
+        baseline.parent.mkdir(parents=True, exist_ok=True)
+        old = set(baseline.read_text(encoding="utf-8").splitlines()) if baseline.is_file() else set()
+        baseline.write_text("\n".join(sorted(old | set(sigs))) + "\n", encoding="utf-8")
+        return [], f"baseline {'updated' if old else 'created'}: {baseline} ({len(old | set(sigs))} known lines)"
+    known = set(baseline.read_text(encoding="utf-8").splitlines())
+    return [s for s in sigs if s not in known], ""
+
+
 def run_project(argv):
     """`mctest.py run <project>`: prep, launch the dev client, enter the world, run the project's
     scripts, close the game, write results/<project>-<time>/summary.md. Config: projects/<name>.json."""
@@ -267,6 +321,8 @@ def run_project(argv):
     ap.add_argument("project", help="name of projects/<name>.json, or a path to one")
     ap.add_argument("--scripts", nargs="*", help="override the config's script list")
     ap.add_argument("--keep-open", action="store_true", help="leave the game running afterwards")
+    ap.add_argument("--accept-log", action="store_true",
+                    help="add this run's log errors/warnings to the baseline instead of failing on them")
     a = ap.parse_args(argv)
     cfg_path = Path(a.project) if a.project.endswith(".json") else HERE / "projects" / f"{a.project}.json"
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
@@ -321,13 +377,25 @@ def run_project(argv):
         else:
             stop_game(port, proc)
 
-    good = all(p == t for _, p, t, _ in results)
+    latest = run_dir / "logs" / "latest.log"
+    if latest.is_file():
+        shutil.copy2(latest, out / "latest.log")
+    new, note = scan_log(out / "latest.log", HERE / "baselines" / f"{cfg_path.stem}-log.txt", a.accept_log)
+
+    good = all(p == t for _, p, t, _ in results) and not new
     md = [f"# {cfg_path.stem} run — {out.name}", "", f"**{'PASS' if good else 'FAIL'}**", "",
           "| Script | Passed | Report |", "|---|---|---|"]
     for name, p, t, why in results:
         link = f"[report]({Path(name).stem}/report.md)" if not why else why.replace("\n", " ")[:300]
         md.append(f"| {name} | {p}/{t} | {link} |")
-    md.append(f"\nGame log: `game.log`")
+    md.append(f"| log scan | {'FAIL' if new else 'ok'} | {len(new)} new error/warning lines |")
+    if note:
+        md.append(f"\n{note}")
+    if new:
+        md += ["", "## New log lines (not in the baseline)", "",
+               "Real problem → fix it. Known/harmless → rerun with `--accept-log`.", ""]
+        md += [f"- `{s}`" for s in new]
+    md.append(f"\nGame log: `latest.log` (gradle output: `game.log`)")
     (out / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md[2:]))
     print(f"-> {out}")
