@@ -8,7 +8,8 @@ Each step is one object with one verb key (plus optional "note", "optional"):
     {"cmd": "give @s minecraft:stone", "expect": "Gave"}  server command as the player
     {"shot": "name"}                                     screenshot, copied into the report folder
     {"click": "Button label"} / {"click": [x, y]}        GUI click (label = vanilla widgets only;
-                                                         x,y = GUI-scaled coordinates)
+                                                         x,y = GUI coords = screenshot px / 2 after
+                                                         --prep; the only way into BlockUI windows)
     {"key": "escape"}                                    real keypress
     {"use": true}                                        right-click with the held item
     {"screen": "CreateWorldScreen"}                      assert open screen class contains this
@@ -25,6 +26,7 @@ Exit code 1 if any non-optional step failed.
 import argparse
 import datetime
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -58,17 +60,27 @@ def wait_world(port, seconds):
     return False, f"no world with a free screen after {seconds}s"
 
 
+def run_cmd(port, step):
+    ok, r = gb(port, "--player", step.get("player", "@s"), "cmd", step["cmd"])
+    if not ok:
+        return False, r
+    text = r.get("output", "")
+    if not r.get("success"):
+        return False, f"command failed: {text}"
+    if "expect" in step and step["expect"] not in text:
+        return False, f"expected {step['expect']!r} in: {text}"
+    return True, text
+
+
 def run_step(port, step, out, n):
     if "cmd" in step:
-        ok, r = gb(port, "--player", step.get("player", "@s"), "cmd", step["cmd"])
-        if not ok:
-            return False, r
-        text = r.get("output", "")
-        if not r.get("success"):
-            return False, f"command failed: {text}"
-        if "expect" in step and step["expect"] not in text:
-            return False, f"expected {step['expect']!r} in: {text}"
-        return True, text
+        # "retry": N = keep re-running for up to N seconds until it passes (wait for a condition)
+        end = time.time() + step.get("retry", 0)
+        while True:
+            good, detail = run_cmd(port, step)
+            if good or time.time() >= end or "could not connect" in str(detail):
+                return good, detail
+            time.sleep(2)
     if "shot" in step:
         ok, r = gb(port, "shot", step["shot"])
         if not ok:
@@ -112,7 +124,9 @@ def run_step(port, step, out, n):
     return False, f"unknown step: {step}"
 
 
-TEST_OPTIONS = {"soundCategory_master": "0.0", "tutorialStep": "none"}
+# Fixed window + GUI scale, so GUI coordinates in scripts stay valid: 1280x720 at scale 2 = 640x360.
+TEST_OPTIONS = {"soundCategory_master": "0.0", "tutorialStep": "none", "overrideWidth": "1280",
+                "overrideHeight": "720", "guiScale": "2", "fullscreen": "false"}
 
 
 def prep(run_dir):
@@ -128,6 +142,19 @@ def prep(run_dir):
     lines += [f"{k}:{v}" for k, v in todo.items()]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"prepped {path}: " + ", ".join(f"{k}={v}" for k, v in TEST_OPTIONS.items()))
+
+    # NeoForge's early loading window creates the real window, sized from fml.toml, before
+    # options.txt is read: overrideWidth alone does nothing on NeoForge.
+    fml = Path(run_dir) / "config" / "fml.toml"
+    if fml.exists():
+        s = fml.read_text(encoding="utf-8")
+        s = re.sub(r"(?m)^earlyWindowWidth = \d+", "earlyWindowWidth = 1280", s)
+        s = re.sub(r"(?m)^earlyWindowHeight = \d+", "earlyWindowHeight = 720", s)
+        s = re.sub(r"(?m)^earlyWindowMaximized = \w+", "earlyWindowMaximized = false", s)
+        fml.write_text(s, encoding="utf-8")
+        print(f"prepped {fml}: early window 1280x720")
+    else:
+        print(f"note: {fml} not there yet (never launched); run --prep again after the first launch")
 
 
 def main():
@@ -167,6 +194,16 @@ def main():
                      "seconds": round(time.time() - t, 1)})
         print(f"{n:3} {mark} {json.dumps(step)[:70]:70} {str(detail)[:90]}")
         if hard_fail and step.get("stopOnFail"):
+            break
+        if not good and "could not connect" in str(detail):
+            # The game is gone (crashed or closed): every later step would fail the same way.
+            crash = sorted(Path(ping.get("gameDir", ".")).glob("crash-reports/crash-*.txt"))
+            note = f"game stopped answering; newest crash report: {crash[-1]}" if crash else \
+                "game stopped answering (no crash report)"
+            rows.append({"n": n + 1, "step": {"note": "ABORTED"}, "result": "FAIL", "detail": note,
+                         "seconds": 0})
+            failed += 1
+            print(note)
             break
 
     (out / "report.json").write_text(json.dumps({"script": str(script), "ping": ping, "steps": rows},

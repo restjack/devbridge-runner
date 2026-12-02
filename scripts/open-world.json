@@ -1,0 +1,11 @@
+{
+  "about": "From the title screen, open the first world in the list. Run before a smoke script on a fresh client launch (needs --prep: 1280x720, GUI scale 2).",
+  "steps": [
+    {"screen": "TitleScreen", "stopOnFail": true},
+    {"click": "Singleplayer", "settle": 2},
+    {"screen": "SelectWorldScreen", "stopOnFail": true},
+    {"note": "first world entry", "click": [320, 69]},
+    {"click": "Play Selected World", "settle": 5},
+    {"waitWorld": 180}
+  ]
+}
