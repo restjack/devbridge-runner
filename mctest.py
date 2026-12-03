@@ -120,6 +120,12 @@ def run_step(port, step, out, n):
         ok, r = gb(port, *args)
         time.sleep(step.get("settle", 1))   # screens change a frame or more after the click
         return ok, r if not ok else json.dumps(r)[:200]
+    if "hover" in step:
+        # move the pointer onto a slot/widget (GUI coords = screenshot pixel / 2) and let the tooltip draw
+        h = step["hover"]
+        ok, r = gb(port, "cursor", str(h[0]), str(h[1]))
+        time.sleep(step.get("settle", 1.5))
+        return ok, r if not ok else json.dumps(r)[:200]
     if "key" in step:
         ok, r = gb(port, "key", step["key"])
         time.sleep(step.get("settle", 1))

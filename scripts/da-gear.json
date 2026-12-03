@@ -1,0 +1,155 @@
+{
+  "about": "Redesign picks D3 (3D Drake gear) + S4 (Rift Edge scythes): held, third person, inventory.",
+  "steps": [
+    {
+      "waitWorld": 180,
+      "stopOnFail": true
+    },
+    {
+      "cmd": "clear @s",
+      "optional": true
+    },
+    {
+      "cmd": "tp @s 0 151 6 180 20"
+    },
+    {
+      "hud": true
+    },
+    {
+      "cmd": "item replace entity @s hotbar.0 with draconicascension:drake_pickaxe"
+    },
+    {
+      "cmd": "item replace entity @s hotbar.1 with draconicascension:drake_sword"
+    },
+    {
+      "cmd": "item replace entity @s hotbar.2 with draconicascension:drake_bow"
+    },
+    {
+      "cmd": "item replace entity @s hotbar.3 with draconicascension:drake_chestpiece"
+    },
+    {
+      "cmd": "item replace entity @s hotbar.4 with draconicascension:drake_scythe"
+    },
+    {
+      "cmd": "item replace entity @s hotbar.5 with draconicascension:wyvern_scythe"
+    },
+    {
+      "cmd": "item replace entity @s hotbar.6 with draconicascension:draconic_scythe"
+    },
+    {
+      "cmd": "item replace entity @s hotbar.7 with draconicascension:chaotic_scythe"
+    },
+    {
+      "key": "1",
+      "settle": 1.5
+    },
+    {
+      "shot": "held_drake_pickaxe"
+    },
+    {
+      "key": "2",
+      "settle": 1.5
+    },
+    {
+      "shot": "held_drake_sword"
+    },
+    {
+      "key": "3",
+      "settle": 1.5
+    },
+    {
+      "shot": "held_drake_bow"
+    },
+    {
+      "key": "4",
+      "settle": 1.5
+    },
+    {
+      "shot": "held_drake_chestpiece"
+    },
+    {
+      "key": "5",
+      "settle": 1.5
+    },
+    {
+      "shot": "held_drake_scythe"
+    },
+    {
+      "key": "6",
+      "settle": 1.5
+    },
+    {
+      "shot": "held_wyvern_scythe"
+    },
+    {
+      "key": "7",
+      "settle": 1.5
+    },
+    {
+      "shot": "held_draconic_scythe"
+    },
+    {
+      "key": "8",
+      "settle": 1.5
+    },
+    {
+      "shot": "held_chaotic_scythe"
+    },
+    {
+      "key": "f5",
+      "settle": 1,
+      "optional": true
+    },
+    {
+      "key": "5",
+      "settle": 1
+    },
+    {
+      "shot": "third_drake_scythe",
+      "optional": true
+    },
+    {
+      "key": "8",
+      "settle": 1
+    },
+    {
+      "shot": "third_chaotic_scythe",
+      "optional": true
+    },
+    {
+      "key": "1",
+      "settle": 1
+    },
+    {
+      "shot": "third_drake_pickaxe",
+      "optional": true
+    },
+    {
+      "key": "f5",
+      "optional": true
+    },
+    {
+      "key": "f5",
+      "optional": true
+    },
+    {
+      "key": "e",
+      "settle": 1
+    },
+    {
+      "shot": "inventory_gear"
+    },
+    {
+      "hover": [
+      202,
+        231
+      ]
+    },
+    {
+      "shot": "hover_drake_pickaxe"
+    },
+    {
+      "key": "escape"
+    }
+  ]
+}

@@ -77,6 +77,7 @@ Needs Windows (the launcher uses `gradlew.bat` and `taskkill`; the step runner i
 | `{"cmd": "give @s x", "expect": "Gave"}` | Server command as the player. Fails if it errors or the text is missing. `"retry": 90` re-runs it for up to 90 s until it passes (wait for a condition) |
 | `{"shot": "name"}` | Screenshot → `NN-name.png`; missing-texture check |
 | `{"click": "Label"}` / `{"click": [x, y]}` | Click a vanilla widget by label, or GUI coordinates (screenshot pixel / 2) |
+| `{"hover": [x, y]}` | Move the pointer to GUI coordinates and wait (`"settle"`, default 1.5 s) so a tooltip shows; follow with a `shot` |
 | `{"key": "e"}` | Real key press (`"settle": s` = wait after) |
 | `{"use": true}` | Right-click with the held item (select it first, e.g. `{"key": "1"}`) |
 | `{"screen": "Inventory"}` | The open screen's class contains this (`"none"` = no screen) |

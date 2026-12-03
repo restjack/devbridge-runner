@@ -1,0 +1,16 @@
+{
+  "about": "Builds the Draconic Ascension test world once (kept as the template): mctest.py run draconic-ascension --scripts da-setup.json --make-template.",
+  "steps": [
+    {"waitWorld": 180, "stopOnFail": true},
+    {"cmd": "gamemode creative"},
+    {"cmd": "time set noon"},
+    {"cmd": "gamerule advance_time false", "optional": true},
+    {"cmd": "gamerule doDaylightCycle false", "optional": true},
+    {"cmd": "weather clear"},
+    {"cmd": "fill -16 150 -16 16 150 16 minecraft:smooth_stone", "note": "test platform"},
+    {"cmd": "fill -16 151 -16 16 165 16 minecraft:air", "optional": true},
+    {"cmd": "kill @e[type=!minecraft:player,distance=..60]", "optional": true},
+    {"cmd": "clear @s", "optional": true},
+    {"cmd": "tp @s 0 151 6 180 20"}
+  ]
+}

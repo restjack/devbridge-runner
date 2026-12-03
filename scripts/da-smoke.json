@@ -1,0 +1,140 @@
+{
+  "about": "Draconic Ascension 1.7.1 fixes: held Mob Grinder / Compact Generator / Celestial Manipulator size, hover text and JEI Information pages, Draconic Evolution portal look.",
+  "steps": [
+    {
+      "waitWorld": 180,
+      "stopOnFail": true
+    },
+    {
+      "cmd": "clear @s",
+      "optional": true
+    },
+    {
+      "cmd": "tp @s 0 151 6 180 20"
+    },
+    {
+      "hud": true
+    },
+    {
+      "cmd": "item replace entity @s hotbar.0 with draconicascension:wyvern_mob_grinder",
+      "note": "slot 1"
+    },
+    {
+      "cmd": "item replace entity @s hotbar.1 with draconicascension:draconic_compact_generator"
+    },
+    {
+      "cmd": "item replace entity @s hotbar.2 with draconicascension:chaotic_celestial_manipulator"
+    },
+    {
+      "cmd": "item replace entity @s hotbar.3 with draconicascension:core_monitor"
+    },
+    {
+      "cmd": "item replace entity @s hotbar.4 with draconicascension:chaos_summoning_crystal"
+    },
+    {
+      "key": "1",
+      "settle": 1
+    },
+    {
+      "shot": "held_mob_grinder"
+    },
+    {
+      "key": "2",
+      "settle": 1
+    },
+    {
+      "shot": "held_compact_generator"
+    },
+    {
+      "key": "3",
+      "settle": 1
+    },
+    {
+      "shot": "held_celestial_manipulator"
+    },
+    {
+      "key": "e",
+      "settle": 1
+    },
+    {
+      "shot": "inventory_hotbar_icons"
+    },
+    {
+      "hover": [
+        238,
+        231
+      ],
+      "note": "Wyvern Mob Grinder"
+    },
+    {
+      "shot": "tooltip_mob_grinder"
+    },
+    {
+      "hover": [
+        292,
+        231
+      ],
+      "note": "Core Monitor (hover text added in 1.7.1)"
+    },
+    {
+      "shot": "tooltip_core_monitor"
+    },
+    {
+      "key": "r",
+      "settle": 3,
+      "note": "JEI: recipes + Information page for the hovered item"
+    },
+    {
+      "shot": "jei_core_monitor"
+    },
+    {
+      "key": "escape",
+      "settle": 1
+    },
+    {
+      "screen": "Inventory",
+      "optional": true,
+      "note": "JEI returns to the inventory on escape"
+    },
+    {
+      "hover": [
+        310,
+        231
+      ],
+      "note": "Chaos Summoning Crystal (hover text added in 1.7.1)"
+    },
+    {
+      "shot": "tooltip_summoning_crystal"
+    },
+    {
+      "key": "r",
+      "settle": 3
+    },
+    {
+      "shot": "jei_summoning_crystal"
+    },
+    {
+      "key": "escape",
+      "settle": 1
+    },
+    {
+      "key": "escape",
+      "settle": 1
+    },
+    {
+      "cmd": "fill -2 151 0 2 155 0 draconicevolution:portal[axis=z,visible=true]",
+      "note": "DE portal blocks, no receptacle (may vanish on tick)",
+      "optional": true
+    },
+    {
+      "cmd": "tp @s 0 152 5 180 0"
+    },
+    {
+      "wait": 1
+    },
+    {
+      "shot": "de_portal",
+      "allowMagenta": false
+    }
+  ]
+}
