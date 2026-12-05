@@ -178,12 +178,14 @@ add({"slot": 36, "swap": 1, "note": "number key 1"}, {"slotCheck": 27, "item": C
 cmd(f"clear @s {COBBLE} 0", expectNum=["Found (\\d+)", "=", 64])
 cmd(f"clear @s {COBBLE}")
 chan(["Purple", "White", "White"], "Chaotic", items=896)
-note("Bundle: right-click takes from the slot, right-click on an empty slot puts back, left-click")
+note("Bundle: right-click on a vault slot changes nothing; left-click")
 cmd("item replace entity @s hotbar.8 with minecraft:bundle")
 add({"slot": 35}, {"slotCheck": "carried", "item": "minecraft:bundle"})
-add({"slot": 36, "button": 1}, {"shot": "bundle_right_click"},
-    {"slotCheck": 36, "count": ["<=", 895], "optional": True, "note": "does a right-click with a bundle take from a vault slot?"})
-add({"slot": 37, "button": 1, "optional": True})
+add({"slot": 36, "button": 1, "note": "right-click with a bundle does nothing on a vault slot (dupe fix)"},
+    {"shot": "bundle_right_click"},
+    {"slotCheck": 36, "item": COBBLE, "count": 896},
+    {"slotCheck": "carried", "item": "minecraft:bundle", "count": 1})
+chan(["Purple", "White", "White"], "Chaotic", items=896)
 add({"slot": 36, "note": "left-click with the bundle"}, {"shot": "bundle_left_click"},
     {"slot": 38, "button": 1, "optional": True}, {"slot": 39, "button": 1, "optional": True})
 close()

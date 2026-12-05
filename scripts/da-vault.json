@@ -1313,7 +1313,7 @@
    ]
   },
   {
-   "note": "Bundle: right-click takes from the slot, right-click on an empty slot puts back, left-click",
+   "note": "Bundle: right-click on a vault slot changes nothing; left-click",
    "wait": 0
   },
   {
@@ -1328,24 +1328,31 @@
   },
   {
    "slot": 36,
-   "button": 1
+   "button": 1,
+   "note": "right-click with a bundle does nothing on a vault slot (dupe fix)"
   },
   {
    "shot": "bundle_right_click"
   },
   {
    "slotCheck": 36,
-   "count": [
-    "<=",
-    895
-   ],
-   "optional": true,
-   "note": "does a right-click with a bundle take from a vault slot?"
+   "item": "minecraft:cobblestone",
+   "count": 896
   },
   {
-   "slot": 37,
-   "button": 1,
-   "optional": true
+   "slotCheck": "carried",
+   "item": "minecraft:bundle",
+   "count": 1
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Purple/White/White Chaotic, ([\\d,]+) items",
+     "=",
+     896
+    ]
+   ]
   },
   {
    "slot": 36,
