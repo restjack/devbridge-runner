@@ -206,18 +206,29 @@ def find_slot(scr, index):
     raise RuntimeError(f"no slot {index}; the screen has {len(scr['slots'])}")
 
 
+def point(port, x, y, settle=0.3, tries=3):
+    """Move the pointer and check the game saw it land (devbridge replies pointerX/Y). A move that does not
+    land (window without focus on an older devbridge) would make every later click miss, so retry, then fail."""
+    for _ in range(tries):
+        ok, r = gb(port, "cursor", str(x), str(y))
+        if not ok:
+            return False, r
+        time.sleep(settle)   # modular GUIs and slot hover read the pointer on the next frame
+        if "pointerX" not in r or (abs(r["pointerX"] - x) <= 1 and abs(r["pointerY"] - y) <= 1):
+            return True, r
+    return False, (f"pointer did not move to {x},{y} (game has {r['pointerX']:.0f},{r['pointerY']:.0f}, "
+                   f"window focused: {r.get('focused')})")
+
+
 def run_slot(port, step):
     s = find_slot(screen_slots(port), step["slot"])
     if not s.get("active"):
         return False, f"slot {step['slot']} is not active (hidden or scrolled away)"
+    ok, r = point(port, s["x"], s["y"])   # pointer first: hovered slot is picked up on the next frame
     if "swap" in step:
-        ok, r = gb(port, "cursor", str(s["x"]), str(s["y"]))
         if ok:
-            time.sleep(0.3)   # hovered slot is picked up on the next frame
             ok, r = gb(port, "key", str(step["swap"]))
     else:
-        ok, r = gb(port, "cursor", str(s["x"]), str(s["y"]))   # pointer first, as for a coordinate click
-        time.sleep(0.3)
         args = ["click", str(s["x"]), str(s["y"]), "--button", str(step.get("button", 0))]
         if ok:
             ok, r = gb(port, *args, *(["--shift"] if step.get("shift") else []))
@@ -307,18 +318,32 @@ def run_step(port, step, out, n, ctx=None):
                 base = find_slot(screen_slots(port), step["fromSlot"])
                 c = [base["x"] + c[0], base["y"] + c[1]]
             # pointer first: modular GUIs (Brandon's Core) take hover from the real pointer's last frame
-            gb(port, "cursor", str(c[0]), str(c[1]))
-            time.sleep(0.3)
             args = ["click", str(c[0]), str(c[1])]
         args += ["--button", str(step.get("button", 0))] + (["--shift"] if step.get("shift") else [])
-        ok, r = gb(port, *args)
+        # "needRelease": true, for screens whose buttons act on release (Brandon's Core): a button that saw no
+        # pointer over it on the last frame does nothing and answers onRelease false, so click again (up to 3),
+        # then fail. Not the default: BlockUI (MineColonies) acts on press and always answers false.
+        tries = 3 if step.get("needRelease") and not isinstance(c, str) else 1
+        for n_try in range(1, tries + 1):
+            if not isinstance(c, str):
+                ok, r = point(port, c[0], c[1])
+                if not ok:
+                    return False, r
+                focused = r.get("focused")
+            ok, r = gb(port, *args)
+            if not ok or r.get("onRelease") or r.get("changedScreen") or n_try == tries:
+                break
+            time.sleep(0.3)
         time.sleep(step.get("settle", 1))   # screens change a frame or more after the click
-        return ok, r if not ok else (f"at {c[0]},{c[1]} " if not isinstance(c, str) else "") + json.dumps(r)[:200]
+        if ok and tries > 1 and not (r.get("onRelease") or r.get("changedScreen")):
+            return False, f"at {c[0]},{c[1]}: click not taken after {tries} tries (onRelease false)"
+        if not isinstance(c, str):
+            c = c + ([f"(try {n_try})"] if n_try > 1 else []) + (["(window not focused)"] if focused is False else [])
+        return ok, r if not ok else ("at " + ",".join(map(str, c[:2])) + "".join(f" {x}" for x in c[2:]) + " " if not isinstance(c, str) else "") + json.dumps(r)[:200]
     if "hover" in step:
         # move the pointer onto a slot/widget (GUI coords = screenshot pixel / 2) and let the tooltip draw
         h = step["hover"]
-        ok, r = gb(port, "cursor", str(h[0]), str(h[1]))
-        time.sleep(step.get("settle", 1.5))
+        ok, r = point(port, h[0], h[1], settle=step.get("settle", 1.5))
         return ok, r if not ok else json.dumps(r)[:200]
     if "key" in step:
         ok, r = gb(port, "key", step["key"])

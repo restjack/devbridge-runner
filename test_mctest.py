@@ -102,7 +102,7 @@ def steps_selfcheck():
                                          "count": 1024},
                                         {"index": 37, "x": 118, "y": 50, "active": False, "item": None, "count": 0}],
                "carried": {"item": "minecraft:cobblestone", "count": 64}}
-        calls = fake_gb({"screen": scr, "click": {}, "cursor": {}, "key": {}})
+        calls = fake_gb({"screen": scr, "click": {"onRelease": True}, "cursor": {}, "key": {}})
         assert run_step(0, {"slot": 36, "shift": True, "button": 1}, None, 1)[0]
         assert calls[-1] == ["click", "100", "50", "--button", "1", "--shift"], calls[-1]
         assert run_step(0, {"slot": 36, "swap": 2}, None, 1)[0]
@@ -112,6 +112,31 @@ def steps_selfcheck():
         assert calls[-1] == ["click", "110", "45", "--button", "0", "--shift"], calls[-1]
         assert run_step(0, {"slotCheck": "carried", "item": "minecraft:cobblestone", "count": ["<=", 64]}, None, 1)[0]
         assert not run_step(0, {"slotCheck": 36, "count": ["<=", 64]}, None, 1)[0]
+
+        # pointer check: a move the game didn't see is retried, then the click fails instead of missing silently
+        moves = iter([{"pointerX": 3, "pointerY": 3, "focused": False}, {"pointerX": 110, "pointerY": 45}])
+        calls = fake_gb({"screen": scr, "click": {"onRelease": True}, "cursor": lambda a: next(moves)})
+        assert run_step(0, {"click": [10, -5], "fromSlot": 36}, None, 1)[0]
+        assert [c[0] for c in calls if c[0] != "screen"] == ["cursor", "cursor", "click"], calls
+        calls = fake_gb({"screen": scr, "click": {}, "cursor": {"pointerX": 3, "pointerY": 3, "focused": False}})
+        good, why = run_step(0, {"slot": 36}, None, 1)
+        assert not good and "did not move" in why and "focused: False" in why, why
+        assert [c[0] for c in calls if c[0] != "screen"] == ["cursor"] * 3, calls   # no click after 3 misses
+
+        # release check: onRelease false = a modular-GUI button saw no hover, so re-point and click again
+        rel = iter([{"onRelease": False}, {"onRelease": True}])
+        calls = fake_gb({"screen": scr, "cursor": {}, "click": lambda a: next(rel)})
+        good, why = run_step(0, {"click": [10, -5], "fromSlot": 36, "needRelease": True}, None, 1)
+        assert good and "(try 2)" in why, why
+        assert [c[0] for c in calls if c[0] != "screen"] == ["cursor", "click"] * 2, calls
+        calls = fake_gb({"screen": scr, "cursor": {}, "click": {"onRelease": False}})
+        good, why = run_step(0, {"click": [10, -5], "fromSlot": 36, "needRelease": True}, None, 1)
+        assert not good and "not taken after 3 tries" in why, why
+        assert run_step(0, {"click": [10, -5], "fromSlot": 36}, None, 1)[0]
+        assert sum(c[0] == "click" for c in calls) == 4, calls                  # default (BlockUI acts on press): one click
+        calls = fake_gb({"cursor": {}, "click": {"onRelease": False, "changedScreen": True}})
+        assert run_step(0, {"click": [10, -5], "needRelease": True}, None, 1)[0]  # click closed the screen: fine
+        assert sum(c[0] == "click" for c in calls) == 1, calls
 
         # mine, type, cmd + expectNum
         calls = fake_gb({"mine": {"broke": True, "block": "minecraft:stone", "x": 0, "y": 1, "z": 2},

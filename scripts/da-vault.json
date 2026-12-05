@@ -365,6 +365,7 @@
     36
    ],
    "fromSlot": 36,
+   "needRelease": true,
    "note": "Fill: tops up existing stacks from the inventory"
   },
   {
@@ -515,6 +516,7 @@
     36
    ],
    "fromSlot": 36,
+   "needRelease": true,
    "note": "Fill: tops up existing stacks from the inventory"
   },
   {
@@ -639,6 +641,7 @@
     36
    ],
    "fromSlot": 36,
+   "needRelease": true,
    "note": "Fill: tops up existing stacks from the inventory"
   },
   {
@@ -787,6 +790,7 @@
     36
    ],
    "fromSlot": 36,
+   "needRelease": true,
    "note": "Fill: tops up existing stacks from the inventory"
   },
   {
@@ -888,6 +892,7 @@
     -19
    ],
    "fromSlot": 36,
+   "needRelease": false,
    "note": "search box"
   },
   {
@@ -935,6 +940,7 @@
     -19
    ],
    "fromSlot": 36,
+   "needRelease": false,
    "note": "search box"
   },
   {
@@ -982,6 +988,7 @@
     -19
    ],
    "fromSlot": 36,
+   "needRelease": false,
    "note": "search box"
   },
   {
@@ -1029,6 +1036,7 @@
     18
    ],
    "fromSlot": 36,
+   "needRelease": true,
    "note": "sort"
   },
   {
@@ -1040,6 +1048,7 @@
     72
    ],
    "fromSlot": 36,
+   "needRelease": true,
    "note": "memory tool"
   },
   {
@@ -1054,6 +1063,7 @@
     72
    ],
    "fromSlot": 36,
+   "needRelease": true,
    "note": "memory tool off"
   },
   {
@@ -1062,6 +1072,7 @@
     90
    ],
    "fromSlot": 36,
+   "needRelease": true,
    "note": "no-sort tool"
   },
   {
@@ -1076,6 +1087,7 @@
     90
    ],
    "fromSlot": 36,
+   "needRelease": true,
    "note": "no-sort tool off"
   },
   {
@@ -1094,6 +1106,7 @@
     54
    ],
    "fromSlot": 36,
+   "needRelease": true,
    "note": "crafting 3x3"
   },
   {
@@ -1104,7 +1117,8 @@
     423,
     54
    ],
-   "fromSlot": 36
+   "fromSlot": 36,
+   "needRelease": true
   },
   {
    "click": [
@@ -1112,6 +1126,7 @@
     0
    ],
    "fromSlot": 36,
+   "needRelease": true,
    "note": "settings tab"
   },
   {
@@ -1123,6 +1138,7 @@
     57
    ],
    "fromSlot": 36,
+   "needRelease": false,
    "note": "channel name box"
   },
   {
@@ -1133,7 +1149,8 @@
     272,
     56
    ],
-   "fromSlot": 36
+   "fromSlot": 36,
+   "needRelease": true
   },
   {
    "shot": "settings_named"
@@ -1143,7 +1160,8 @@
     222,
     36
    ],
-   "fromSlot": 36
+   "fromSlot": 36,
+   "needRelease": true
   },
   {
    "shot": "whitelist"
@@ -2584,7 +2602,8 @@
     423,
     0
    ],
-   "fromSlot": 36
+   "fromSlot": 36,
+   "needRelease": true
   },
   {
    "click": [
@@ -2592,6 +2611,7 @@
     37
    ],
    "fromSlot": 36,
+   "needRelease": true,
    "note": "export on"
   },
   {
@@ -2663,7 +2683,8 @@
     423,
     0
    ],
-   "fromSlot": 36
+   "fromSlot": 36,
+   "needRelease": true
   },
   {
    "click": [
@@ -2671,6 +2692,7 @@
     15
    ],
    "fromSlot": 36,
+   "needRelease": true,
    "note": "Up: Both -> Off"
   },
   {
@@ -2743,7 +2765,8 @@
     423,
     0
    ],
-   "fromSlot": 36
+   "fromSlot": 36,
+   "needRelease": true
   },
   {
    "wait": 0.5
@@ -2753,7 +2776,8 @@
     113,
     36
    ],
-   "fromSlot": 36
+   "fromSlot": 36,
+   "needRelease": true
   },
   {
    "shot": "settings_public"

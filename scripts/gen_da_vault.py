@@ -59,11 +59,11 @@ def close():
 
 def btn(zw, i, **kw):
     """The column of buttons right of the channel box: 0 settings, 1 sort, 2 fill, 3 crafting, 4 memory, 5 no-sort."""
-    add(dict({"click": [zw + 153, 18 * i], "fromSlot": 36}, **kw))
+    add(dict({"click": [zw + 153, 18 * i], "fromSlot": 36, "needRelease": True}, **kw))
 
 
 def rel(dx, dy, **kw):
-    add(dict({"click": [dx, dy], "fromSlot": 36}, **kw))
+    add(dict({"click": [dx, dy], "fromSlot": 36, "needRelease": True}, **kw))
 
 
 # settings tab, relative to vault slot 36 (the tab covers the grid zone, anchored at its top left)
@@ -132,7 +132,7 @@ add({"slot": 27, "shift": True})
 add({"slotCheck": 39, "item": "minecraft:oak_log", "count": 16})
 chan(["Red", "White", "White"], "Drake", items=146)
 for q, shot in (("@minecraft", "search_mod"), ("#logs", "search_tag"), ("sword", "search_name")):
-    rel(DZ + 72, -19, note="search box")
+    rel(DZ + 72, -19, note="search box", needRelease=False)
     add({"type": q}, {"shot": shot})
     close()
     open_vault(-6, ROW)
@@ -150,7 +150,7 @@ add({"shot": "crafting"})
 btn(DZ, 3)
 btn(DZ, 0, note="settings tab")
 add({"shot": "settings"})
-rel(*NAME, note="channel name box")
+rel(*NAME, note="channel name box", needRelease=False)
 add({"type": "vaultbot"})
 rel(*NAME_SET)
 add({"shot": "settings_named"})

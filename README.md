@@ -108,7 +108,7 @@ python mctest.py scanlog LOG BASELINE [--accept] [--project NAME]  # the log sca
 
 ## Limits
 
-- Modded GUIs that aren't vanilla widgets (e.g. BlockUI in MineColonies/Structurize, Brandon's Core) can only be clicked by coordinates, measured from a screenshot at the fixed window size. Slots are the exception: `slot` finds them by index on any container screen. Coordinate and slot clicks move the real pointer first, because modular GUIs take hover from it.
+- Modded GUIs that aren't vanilla widgets (e.g. BlockUI in MineColonies/Structurize, Brandon's Core) can only be clicked by coordinates, measured from a screenshot at the fixed window size. Slots are the exception: `slot` finds them by index on any container screen. Coordinate and slot clicks move the real pointer first, because modular GUIs take hover from it, and fail if the game doesn't see the pointer land (3 tries).
 - The client needs a desktop session and a GPU; it can't run headless.
 - It checks what the scripts do. Whether something is fun or looks good is still a person's call.
 
