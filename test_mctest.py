@@ -108,6 +108,8 @@ def steps_selfcheck():
         assert run_step(0, {"slot": 36, "swap": 2}, None, 1)[0]
         assert calls[-2] == ["cursor", "100", "50"] and calls[-1] == ["key", "2"], calls[-2:]
         assert not run_step(0, {"slot": 37}, None, 1)[0]          # inactive
+        assert run_step(0, {"click": [10, -5], "fromSlot": 36, "shift": True}, None, 1)[0]
+        assert calls[-1] == ["click", "110", "45", "--button", "0", "--shift"], calls[-1]
         assert run_step(0, {"slotCheck": "carried", "item": "minecraft:cobblestone", "count": ["<=", 64]}, None, 1)[0]
         assert not run_step(0, {"slotCheck": 36, "count": ["<=", 64]}, None, 1)[0]
 
@@ -119,6 +121,10 @@ def steps_selfcheck():
         assert run_step(0, {"type": "@minecraft"}, None, 1)[0] and calls[-1] == ["type", "@minecraft"]
         assert run_step(0, {"cmd": "clear @s stone 0", "expectNum": ["Found (\\d+)", ">=", 128]}, None, 1)[0]
         assert not run_step(0, {"cmd": "clear @s stone 0", "expectNum": ["result", "=", 64]}, None, 1)[0]
+
+        fake_gb({"cmd": {"success": False, "output": "Test failed"}})
+        assert run_step(0, {"cmd": "execute if items block 0 0 0 container.* stone", "expectFail": True}, None, 1)[0]
+        assert not run_step(0, {"cmd": "execute if items block 0 0 0 container.* stone"}, None, 1)[0]
 
         # restart: needs the run context, and calls it
         assert not run_step(0, {"restart": True}, None, 1)[0]

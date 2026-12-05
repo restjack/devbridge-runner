@@ -1,0 +1,3175 @@
+{
+ "about": "Rift Vault (job 19) single-player test list, job 22 part B. Needs the combined test build (projects/draconic-ascension.json repo = the test/combined worktree) and the devbridge fork. Generated layout: tier row z=-6, facing rows z=2/6/10/-12, pipes vault at -13 151 -2.",
+ "steps": [
+  {
+   "waitWorld": 180,
+   "stopOnFail": true
+  },
+  {
+   "cmd": "gamemode creative"
+  },
+  {
+   "cmd": "time set noon"
+  },
+  {
+   "cmd": "weather clear"
+  },
+  {
+   "cmd": "clear @s",
+   "optional": true
+  },
+  {
+   "cmd": "fill -16 151 -16 16 158 16 minecraft:air",
+   "optional": true
+  },
+  {
+   "cmd": "fill -16 150 -16 16 150 16 minecraft:smooth_stone",
+   "optional": true
+  },
+  {
+   "cmd": "kill @e[type=item]",
+   "optional": true
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    "shown of (\\d+)",
+    "=",
+    0
+   ],
+   "note": "the template world has no vaults"
+  },
+  {
+   "note": "Place: one vault of each tier on the tier row (facing south), each keyed to its own channel",
+   "wait": 0
+  },
+  {
+   "cmd": "item replace entity @s hotbar.0 with draconicascension:drake_rift_vault"
+  },
+  {
+   "key": "1"
+  },
+  {
+   "aim": [
+    -6,
+    150,
+    -6,
+    "up"
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "execute if block -6 151 -6 draconicascension:drake_rift_vault[facing=south]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=14]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    -6,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    4,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Red/White/White Drake, ([\\d,]+) items",
+     "=",
+     0
+    ],
+    [
+     "Red/White/White Drake, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     1
+    ]
+   ]
+  },
+  {
+   "cmd": "item replace entity @s hotbar.0 with draconicascension:wyvern_rift_vault"
+  },
+  {
+   "key": "1"
+  },
+  {
+   "aim": [
+    -2,
+    150,
+    -6,
+    "up"
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "execute if block -2 151 -6 draconicascension:wyvern_rift_vault[facing=south]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=11]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    -2,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    4,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Blue/White/White Wyvern, ([\\d,]+) items",
+     "=",
+     0
+    ],
+    [
+     "Blue/White/White Wyvern, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     1
+    ]
+   ]
+  },
+  {
+   "cmd": "item replace entity @s hotbar.0 with draconicascension:draconic_rift_vault"
+  },
+  {
+   "key": "1"
+  },
+  {
+   "aim": [
+    2,
+    150,
+    -6,
+    "up"
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "execute if block 2 151 -6 draconicascension:draconic_rift_vault[facing=south]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=13]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    2,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    4,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Green/White/White Draconic, ([\\d,]+) items",
+     "=",
+     0
+    ],
+    [
+     "Green/White/White Draconic, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     1
+    ]
+   ]
+  },
+  {
+   "cmd": "item replace entity @s hotbar.0 with draconicascension:chaotic_rift_vault"
+  },
+  {
+   "key": "1"
+  },
+  {
+   "aim": [
+    6,
+    150,
+    -6,
+    "up"
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "execute if block 6 151 -6 draconicascension:chaotic_rift_vault[facing=south]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=10]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    6,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    4,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Purple/White/White Chaotic, ([\\d,]+) items",
+     "=",
+     0
+    ],
+    [
+     "Purple/White/White Chaotic, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     1
+    ]
+   ]
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    "shown of (\\d+)",
+    "=",
+    4
+   ],
+   "note": "the default White channel emptied and went away"
+  },
+  {
+   "note": "Capacity, Drake: one slot holds 128 cobblestone (stacks x2)",
+   "wait": 0
+  },
+  {
+   "cmd": "clear @s",
+   "optional": true
+  },
+  {
+   "key": "7",
+   "note": "empty hand (hotbar 7 stays empty)"
+  },
+  {
+   "aim": [
+    -6,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1.5
+  },
+  {
+   "screen": "VaultScreen",
+   "stopOnFail": true
+  },
+  {
+   "shot": "grid_drake",
+   "note": "the whole grid fits: no scroll bar"
+  },
+  {
+   "cmd": "item replace entity @s hotbar.0 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.0 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.1 with minecraft:cobblestone 64"
+  },
+  {
+   "slot": 27,
+   "shift": true,
+   "note": "Shift-click one stack in"
+  },
+  {
+   "slotCheck": 36,
+   "item": "minecraft:cobblestone",
+   "count": 64
+  },
+  {
+   "click": [
+    423,
+    36
+   ],
+   "fromSlot": 36,
+   "note": "Fill: tops up existing stacks from the inventory"
+  },
+  {
+   "slotCheck": 36,
+   "item": "minecraft:cobblestone",
+   "count": 128
+  },
+  {
+   "slotCheck": 37,
+   "count": 0
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Red/White/White Drake, ([\\d,]+) items",
+     "=",
+     128
+    ]
+   ]
+  },
+  {
+   "cmd": "clear @s minecraft:cobblestone 0",
+   "expectNum": [
+    "Found (\\d+)",
+    "=",
+    64
+   ],
+   "note": "the rest stayed in the inventory"
+  },
+  {
+   "shot": "capacity_drake"
+  },
+  {
+   "cmd": "clear @s"
+  },
+  {
+   "note": "Unstackable items stay 1 per slot",
+   "wait": 0
+  },
+  {
+   "cmd": "item replace entity @s hotbar.7 with minecraft:diamond_sword"
+  },
+  {
+   "cmd": "item replace entity @s hotbar.8 with minecraft:diamond_sword"
+  },
+  {
+   "slot": 34,
+   "shift": true
+  },
+  {
+   "slot": 35,
+   "shift": true
+  },
+  {
+   "slotCheck": 37,
+   "item": "minecraft:diamond_sword",
+   "count": 1
+  },
+  {
+   "slotCheck": 38,
+   "item": "minecraft:diamond_sword",
+   "count": 1
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Red/White/White Drake, ([\\d,]+) items",
+     "=",
+     130
+    ]
+   ]
+  },
+  {
+   "key": "escape",
+   "settle": 1
+  },
+  {
+   "key": "escape",
+   "ifScreen": "VaultScreen",
+   "settle": 1
+  },
+  {
+   "note": "Capacity, Wyvern: one slot holds 256 cobblestone (stacks x4)",
+   "wait": 0
+  },
+  {
+   "cmd": "clear @s",
+   "optional": true
+  },
+  {
+   "key": "7",
+   "note": "empty hand (hotbar 7 stays empty)"
+  },
+  {
+   "aim": [
+    -2,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1.5
+  },
+  {
+   "screen": "VaultScreen",
+   "stopOnFail": true
+  },
+  {
+   "shot": "grid_wyvern",
+   "note": "the whole grid fits: no scroll bar"
+  },
+  {
+   "cmd": "item replace entity @s hotbar.0 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.0 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.1 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.2 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.3 with minecraft:cobblestone 64"
+  },
+  {
+   "slot": 27,
+   "shift": true,
+   "note": "Shift-click one stack in"
+  },
+  {
+   "slotCheck": 36,
+   "item": "minecraft:cobblestone",
+   "count": 64
+  },
+  {
+   "click": [
+    423,
+    36
+   ],
+   "fromSlot": 36,
+   "note": "Fill: tops up existing stacks from the inventory"
+  },
+  {
+   "slotCheck": 36,
+   "item": "minecraft:cobblestone",
+   "count": 256
+  },
+  {
+   "slotCheck": 37,
+   "count": 0
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Blue/White/White Wyvern, ([\\d,]+) items",
+     "=",
+     256
+    ]
+   ]
+  },
+  {
+   "cmd": "clear @s minecraft:cobblestone 0",
+   "expectNum": [
+    "Found (\\d+)",
+    "=",
+    64
+   ],
+   "note": "the rest stayed in the inventory"
+  },
+  {
+   "shot": "capacity_wyvern"
+  },
+  {
+   "cmd": "clear @s"
+  },
+  {
+   "key": "escape",
+   "settle": 1
+  },
+  {
+   "key": "escape",
+   "ifScreen": "VaultScreen",
+   "settle": 1
+  },
+  {
+   "note": "Capacity, Draconic: one slot holds 512 cobblestone (stacks x8)",
+   "wait": 0
+  },
+  {
+   "cmd": "clear @s",
+   "optional": true
+  },
+  {
+   "key": "7",
+   "note": "empty hand (hotbar 7 stays empty)"
+  },
+  {
+   "aim": [
+    2,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1.5
+  },
+  {
+   "screen": "VaultScreen",
+   "stopOnFail": true
+  },
+  {
+   "shot": "grid_draconic",
+   "note": "the whole grid fits: no scroll bar"
+  },
+  {
+   "cmd": "item replace entity @s hotbar.0 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.0 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.1 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.2 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.3 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.4 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.5 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.6 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.7 with minecraft:cobblestone 64"
+  },
+  {
+   "slot": 27,
+   "shift": true,
+   "note": "Shift-click one stack in"
+  },
+  {
+   "slotCheck": 36,
+   "item": "minecraft:cobblestone",
+   "count": 64
+  },
+  {
+   "click": [
+    423,
+    36
+   ],
+   "fromSlot": 36,
+   "note": "Fill: tops up existing stacks from the inventory"
+  },
+  {
+   "slotCheck": 36,
+   "item": "minecraft:cobblestone",
+   "count": 512
+  },
+  {
+   "slotCheck": 37,
+   "count": 0
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Green/White/White Draconic, ([\\d,]+) items",
+     "=",
+     512
+    ]
+   ]
+  },
+  {
+   "cmd": "clear @s minecraft:cobblestone 0",
+   "expectNum": [
+    "Found (\\d+)",
+    "=",
+    64
+   ],
+   "note": "the rest stayed in the inventory"
+  },
+  {
+   "shot": "capacity_draconic"
+  },
+  {
+   "cmd": "clear @s"
+  },
+  {
+   "key": "escape",
+   "settle": 1
+  },
+  {
+   "key": "escape",
+   "ifScreen": "VaultScreen",
+   "settle": 1
+  },
+  {
+   "note": "Capacity, Chaotic: one slot holds 1024 cobblestone (stacks x16)",
+   "wait": 0
+  },
+  {
+   "cmd": "clear @s",
+   "optional": true
+  },
+  {
+   "key": "7",
+   "note": "empty hand (hotbar 7 stays empty)"
+  },
+  {
+   "aim": [
+    6,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1.5
+  },
+  {
+   "screen": "VaultScreen",
+   "stopOnFail": true
+  },
+  {
+   "shot": "grid_chaotic",
+   "note": "the whole grid fits: no scroll bar"
+  },
+  {
+   "cmd": "item replace entity @s hotbar.0 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.0 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.1 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.2 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.3 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.4 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.5 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.6 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.7 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.8 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.9 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.10 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.11 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.12 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.13 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.14 with minecraft:cobblestone 64"
+  },
+  {
+   "cmd": "item replace entity @s inventory.15 with minecraft:cobblestone 64"
+  },
+  {
+   "slot": 27,
+   "shift": true,
+   "note": "Shift-click one stack in"
+  },
+  {
+   "slotCheck": 36,
+   "item": "minecraft:cobblestone",
+   "count": 64
+  },
+  {
+   "click": [
+    477,
+    36
+   ],
+   "fromSlot": 36,
+   "note": "Fill: tops up existing stacks from the inventory"
+  },
+  {
+   "slotCheck": 36,
+   "item": "minecraft:cobblestone",
+   "count": 1024
+  },
+  {
+   "slotCheck": 37,
+   "count": 0
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Purple/White/White Chaotic, ([\\d,]+) items",
+     "=",
+     1024
+    ]
+   ]
+  },
+  {
+   "cmd": "clear @s minecraft:cobblestone 0",
+   "expectNum": [
+    "Found (\\d+)",
+    "=",
+    64
+   ],
+   "note": "the rest stayed in the inventory"
+  },
+  {
+   "shot": "capacity_chaotic"
+  },
+  {
+   "cmd": "clear @s"
+  },
+  {
+   "key": "escape",
+   "settle": 1
+  },
+  {
+   "key": "escape",
+   "ifScreen": "VaultScreen",
+   "settle": 1
+  },
+  {
+   "note": "Screens on the Drake vault: search, sort, memory, no-sort, crafting, settings, name, whitelist",
+   "wait": 0
+  },
+  {
+   "key": "7",
+   "note": "empty hand (hotbar 7 stays empty)"
+  },
+  {
+   "aim": [
+    -6,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1.5
+  },
+  {
+   "screen": "VaultScreen",
+   "stopOnFail": true
+  },
+  {
+   "cmd": "item replace entity @s hotbar.0 with minecraft:oak_log 16"
+  },
+  {
+   "slot": 27,
+   "shift": true
+  },
+  {
+   "slotCheck": 39,
+   "item": "minecraft:oak_log",
+   "count": 16
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Red/White/White Drake, ([\\d,]+) items",
+     "=",
+     146
+    ]
+   ]
+  },
+  {
+   "click": [
+    342,
+    -19
+   ],
+   "fromSlot": 36,
+   "note": "search box"
+  },
+  {
+   "type": "@minecraft"
+  },
+  {
+   "shot": "search_mod"
+  },
+  {
+   "key": "escape",
+   "settle": 1
+  },
+  {
+   "key": "escape",
+   "ifScreen": "VaultScreen",
+   "settle": 1
+  },
+  {
+   "key": "7",
+   "note": "empty hand (hotbar 7 stays empty)"
+  },
+  {
+   "aim": [
+    -6,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1.5
+  },
+  {
+   "screen": "VaultScreen",
+   "stopOnFail": true
+  },
+  {
+   "click": [
+    342,
+    -19
+   ],
+   "fromSlot": 36,
+   "note": "search box"
+  },
+  {
+   "type": "#logs"
+  },
+  {
+   "shot": "search_tag"
+  },
+  {
+   "key": "escape",
+   "settle": 1
+  },
+  {
+   "key": "escape",
+   "ifScreen": "VaultScreen",
+   "settle": 1
+  },
+  {
+   "key": "7",
+   "note": "empty hand (hotbar 7 stays empty)"
+  },
+  {
+   "aim": [
+    -6,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1.5
+  },
+  {
+   "screen": "VaultScreen",
+   "stopOnFail": true
+  },
+  {
+   "click": [
+    342,
+    -19
+   ],
+   "fromSlot": 36,
+   "note": "search box"
+  },
+  {
+   "type": "sword"
+  },
+  {
+   "shot": "search_name"
+  },
+  {
+   "key": "escape",
+   "settle": 1
+  },
+  {
+   "key": "escape",
+   "ifScreen": "VaultScreen",
+   "settle": 1
+  },
+  {
+   "key": "7",
+   "note": "empty hand (hotbar 7 stays empty)"
+  },
+  {
+   "aim": [
+    -6,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1.5
+  },
+  {
+   "screen": "VaultScreen",
+   "stopOnFail": true
+  },
+  {
+   "click": [
+    423,
+    18
+   ],
+   "fromSlot": 36,
+   "note": "sort"
+  },
+  {
+   "shot": "sorted"
+  },
+  {
+   "click": [
+    423,
+    72
+   ],
+   "fromSlot": 36,
+   "note": "memory tool"
+  },
+  {
+   "slot": 36
+  },
+  {
+   "shot": "memory_slot"
+  },
+  {
+   "click": [
+    423,
+    72
+   ],
+   "fromSlot": 36,
+   "note": "memory tool off"
+  },
+  {
+   "click": [
+    423,
+    90
+   ],
+   "fromSlot": 36,
+   "note": "no-sort tool"
+  },
+  {
+   "slot": 37
+  },
+  {
+   "shot": "no_sort_slot"
+  },
+  {
+   "click": [
+    423,
+    90
+   ],
+   "fromSlot": 36,
+   "note": "no-sort tool off"
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Red/White/White Drake, ([\\d,]+) items",
+     "=",
+     146
+    ]
+   ]
+  },
+  {
+   "click": [
+    423,
+    54
+   ],
+   "fromSlot": 36,
+   "note": "crafting 3x3"
+  },
+  {
+   "shot": "crafting"
+  },
+  {
+   "click": [
+    423,
+    54
+   ],
+   "fromSlot": 36
+  },
+  {
+   "click": [
+    423,
+    0
+   ],
+   "fromSlot": 36,
+   "note": "settings tab"
+  },
+  {
+   "shot": "settings"
+  },
+  {
+   "click": [
+    141,
+    57
+   ],
+   "fromSlot": 36,
+   "note": "channel name box"
+  },
+  {
+   "type": "vaultbot"
+  },
+  {
+   "click": [
+    272,
+    56
+   ],
+   "fromSlot": 36
+  },
+  {
+   "shot": "settings_named"
+  },
+  {
+   "click": [
+    222,
+    36
+   ],
+   "fromSlot": 36
+  },
+  {
+   "shot": "whitelist"
+  },
+  {
+   "key": "escape",
+   "settle": 1
+  },
+  {
+   "key": "escape",
+   "ifScreen": "VaultScreen",
+   "settle": 1
+  },
+  {
+   "cmd": "rift vault info vaultbot",
+   "expect": "vaultbot"
+  },
+  {
+   "note": "Pick-ups from a 1,024 slot: never more than 64 at once, no dupes",
+   "wait": 0
+  },
+  {
+   "cmd": "clear @s",
+   "optional": true
+  },
+  {
+   "key": "7",
+   "note": "empty hand (hotbar 7 stays empty)"
+  },
+  {
+   "aim": [
+    6,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1.5
+  },
+  {
+   "screen": "VaultScreen",
+   "stopOnFail": true
+  },
+  {
+   "slot": 36
+  },
+  {
+   "slotCheck": "carried",
+   "item": "minecraft:cobblestone",
+   "count": [
+    "<=",
+    64
+   ]
+  },
+  {
+   "slotCheck": "carried",
+   "count": 64
+  },
+  {
+   "slotCheck": 36,
+   "count": 960
+  },
+  {
+   "slot": 36,
+   "note": "put it back"
+  },
+  {
+   "slotCheck": 36,
+   "count": 1024
+  },
+  {
+   "slotCheck": "carried",
+   "count": 0
+  },
+  {
+   "slot": 36,
+   "button": 1,
+   "note": "right-click"
+  },
+  {
+   "slotCheck": "carried",
+   "count": [
+    "<=",
+    64
+   ]
+  },
+  {
+   "slot": 36
+  },
+  {
+   "slotCheck": 36,
+   "count": 1024
+  },
+  {
+   "slotCheck": "carried",
+   "count": 0
+  },
+  {
+   "slot": 36,
+   "shift": true,
+   "note": "Shift-click out"
+  },
+  {
+   "slotCheck": 36,
+   "count": 960
+  },
+  {
+   "cmd": "clear @s minecraft:cobblestone 0",
+   "expectNum": [
+    "Found (\\d+)",
+    "=",
+    64
+   ]
+  },
+  {
+   "cmd": "clear @s minecraft:cobblestone"
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Purple/White/White Chaotic, ([\\d,]+) items",
+     "=",
+     960
+    ]
+   ]
+  },
+  {
+   "slot": 36,
+   "swap": 1,
+   "note": "number key 1"
+  },
+  {
+   "slotCheck": 27,
+   "item": "minecraft:cobblestone",
+   "count": 64
+  },
+  {
+   "slotCheck": 36,
+   "count": 896
+  },
+  {
+   "cmd": "clear @s minecraft:cobblestone 0",
+   "expectNum": [
+    "Found (\\d+)",
+    "=",
+    64
+   ]
+  },
+  {
+   "cmd": "clear @s minecraft:cobblestone"
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Purple/White/White Chaotic, ([\\d,]+) items",
+     "=",
+     896
+    ]
+   ]
+  },
+  {
+   "note": "Bundle: right-click takes from the slot, right-click on an empty slot puts back, left-click",
+   "wait": 0
+  },
+  {
+   "cmd": "item replace entity @s hotbar.8 with minecraft:bundle"
+  },
+  {
+   "slot": 35
+  },
+  {
+   "slotCheck": "carried",
+   "item": "minecraft:bundle"
+  },
+  {
+   "slot": 36,
+   "button": 1
+  },
+  {
+   "shot": "bundle_right_click"
+  },
+  {
+   "slotCheck": 36,
+   "count": [
+    "<=",
+    895
+   ],
+   "optional": true,
+   "note": "does a right-click with a bundle take from a vault slot?"
+  },
+  {
+   "slot": 37,
+   "button": 1,
+   "optional": true
+  },
+  {
+   "slot": 36,
+   "note": "left-click with the bundle"
+  },
+  {
+   "shot": "bundle_left_click"
+  },
+  {
+   "slot": 38,
+   "button": 1,
+   "optional": true
+  },
+  {
+   "slot": 39,
+   "button": 1,
+   "optional": true
+  },
+  {
+   "key": "escape",
+   "settle": 1
+  },
+  {
+   "key": "escape",
+   "ifScreen": "VaultScreen",
+   "settle": 1
+  },
+  {
+   "cmd": "clear @s minecraft:bundle",
+   "optional": true
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Purple/White/White Chaotic, ([\\d,]+) items",
+     "=",
+     896
+    ]
+   ]
+  },
+  {
+   "cmd": "execute if items entity @s container.* minecraft:cobblestone",
+   "expectFail": true,
+   "note": "nothing extra in the inventory"
+  },
+  {
+   "note": "Colour key with items involved: confirm screen. No changes nothing, Yes moves the vault (not the items)",
+   "wait": 0
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=5]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    -6,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    8,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "screen": "ConfirmScreen",
+   "stopOnFail": true
+  },
+  {
+   "shot": "confirm"
+  },
+  {
+   "click": "No",
+   "settle": 1.5
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Red/White/White Drake, ([\\d,]+) items",
+     "=",
+     146
+    ],
+    [
+     "Red/White/White Drake, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     1
+    ]
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1.5
+  },
+  {
+   "screen": "ConfirmScreen",
+   "stopOnFail": true
+  },
+  {
+   "click": "Yes",
+   "settle": 1.5
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Red/Lime/White Drake, ([\\d,]+) items",
+     "=",
+     0
+    ],
+    [
+     "Red/Lime/White Drake, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     1
+    ]
+   ]
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Red/White/White Drake, ([\\d,]+) items",
+     "=",
+     146
+    ],
+    [
+     "Red/White/White Drake, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     0
+    ]
+   ]
+  },
+  {
+   "cmd": "rift vault orphans",
+   "expectNum": [
+    "no vault: (\\d+)",
+    "=",
+    1
+   ]
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    -6,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    8,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "screen": "ConfirmScreen",
+   "stopOnFail": true
+  },
+  {
+   "click": "Yes",
+   "settle": 1.5
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Red/White/White Drake, ([\\d,]+) items",
+     "=",
+     146
+    ],
+    [
+     "Red/White/White Drake, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     1
+    ]
+   ]
+  },
+  {
+   "cmd": "rift vault orphans",
+   "expectNum": [
+    "no vault: (\\d+)",
+    "=",
+    0
+   ]
+  },
+  {
+   "note": "Every tier in every facing (these share the default White channel)",
+   "wait": 0
+  },
+  {
+   "cmd": "item replace entity @s hotbar.0 with draconicascension:drake_rift_vault"
+  },
+  {
+   "key": "1"
+  },
+  {
+   "aim": [
+    -9,
+    150,
+    2,
+    "up"
+   ],
+   "from": [
+    -8.5,
+    151,
+    0.0
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block -9 151 2 draconicascension:drake_rift_vault[facing=north]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "aim": [
+    -3,
+    150,
+    2,
+    "up"
+   ],
+   "from": [
+    0.0,
+    151,
+    2.5
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block -3 151 2 draconicascension:drake_rift_vault[facing=east]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "aim": [
+    3,
+    150,
+    2,
+    "up"
+   ],
+   "from": [
+    3.5,
+    151,
+    5.0
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block 3 151 2 draconicascension:drake_rift_vault[facing=south]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "aim": [
+    9,
+    150,
+    2,
+    "up"
+   ],
+   "from": [
+    7.0,
+    151,
+    2.5
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block 9 151 2 draconicascension:drake_rift_vault[facing=west]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "cmd": "item replace entity @s hotbar.0 with draconicascension:wyvern_rift_vault"
+  },
+  {
+   "key": "1"
+  },
+  {
+   "aim": [
+    -9,
+    150,
+    6,
+    "up"
+   ],
+   "from": [
+    -8.5,
+    151,
+    4.0
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block -9 151 6 draconicascension:wyvern_rift_vault[facing=north]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "aim": [
+    -3,
+    150,
+    6,
+    "up"
+   ],
+   "from": [
+    0.0,
+    151,
+    6.5
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block -3 151 6 draconicascension:wyvern_rift_vault[facing=east]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "aim": [
+    3,
+    150,
+    6,
+    "up"
+   ],
+   "from": [
+    3.5,
+    151,
+    9.0
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block 3 151 6 draconicascension:wyvern_rift_vault[facing=south]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "aim": [
+    9,
+    150,
+    6,
+    "up"
+   ],
+   "from": [
+    7.0,
+    151,
+    6.5
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block 9 151 6 draconicascension:wyvern_rift_vault[facing=west]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "cmd": "item replace entity @s hotbar.0 with draconicascension:draconic_rift_vault"
+  },
+  {
+   "key": "1"
+  },
+  {
+   "aim": [
+    -9,
+    150,
+    10,
+    "up"
+   ],
+   "from": [
+    -8.5,
+    151,
+    8.0
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block -9 151 10 draconicascension:draconic_rift_vault[facing=north]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "aim": [
+    -3,
+    150,
+    10,
+    "up"
+   ],
+   "from": [
+    0.0,
+    151,
+    10.5
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block -3 151 10 draconicascension:draconic_rift_vault[facing=east]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "aim": [
+    3,
+    150,
+    10,
+    "up"
+   ],
+   "from": [
+    3.5,
+    151,
+    13.0
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block 3 151 10 draconicascension:draconic_rift_vault[facing=south]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "aim": [
+    9,
+    150,
+    10,
+    "up"
+   ],
+   "from": [
+    7.0,
+    151,
+    10.5
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block 9 151 10 draconicascension:draconic_rift_vault[facing=west]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "cmd": "item replace entity @s hotbar.0 with draconicascension:chaotic_rift_vault"
+  },
+  {
+   "key": "1"
+  },
+  {
+   "aim": [
+    -9,
+    150,
+    -12,
+    "up"
+   ],
+   "from": [
+    -8.5,
+    151,
+    -14.0
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block -9 151 -12 draconicascension:chaotic_rift_vault[facing=north]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "aim": [
+    -3,
+    150,
+    -12,
+    "up"
+   ],
+   "from": [
+    0.0,
+    151,
+    -11.5
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block -3 151 -12 draconicascension:chaotic_rift_vault[facing=east]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "aim": [
+    3,
+    150,
+    -12,
+    "up"
+   ],
+   "from": [
+    3.5,
+    151,
+    -9.0
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block 3 151 -12 draconicascension:chaotic_rift_vault[facing=south]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "aim": [
+    9,
+    150,
+    -12,
+    "up"
+   ],
+   "from": [
+    7.0,
+    151,
+    -11.5
+   ]
+  },
+  {
+   "use": true,
+   "settle": 0.7
+  },
+  {
+   "cmd": "execute if block 9 151 -12 draconicascension:chaotic_rift_vault[facing=west]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "cmd": "gamemode spectator",
+   "note": "shots from the air"
+  },
+  {
+   "cmd": "tp @s 0 157 17 180 32"
+  },
+  {
+   "wait": 1
+  },
+  {
+   "shot": "facings_from_south"
+  },
+  {
+   "cmd": "tp @s 0 157 -17 0 32"
+  },
+  {
+   "wait": 1
+  },
+  {
+   "shot": "facings_from_north"
+  },
+  {
+   "cmd": "tp @s 17 157 0 90 32"
+  },
+  {
+   "wait": 1
+  },
+  {
+   "shot": "facings_from_east"
+  },
+  {
+   "cmd": "tp @s -17 157 0 -90 32"
+  },
+  {
+   "wait": 1
+  },
+  {
+   "shot": "facings_from_west"
+  },
+  {
+   "cmd": "tp @s 0 153 -2.5 180 22"
+  },
+  {
+   "wait": 1
+  },
+  {
+   "shot": "tiers_day"
+  },
+  {
+   "cmd": "time set midnight"
+  },
+  {
+   "wait": 2
+  },
+  {
+   "shot": "tiers_night"
+  },
+  {
+   "cmd": "time set noon"
+  },
+  {
+   "cmd": "gamemode creative"
+  },
+  {
+   "note": "A key on each inlay, left to right: every dye colour shows on an inlay",
+   "wait": 0
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=1]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    -9,
+    151,
+    2,
+    "north"
+   ],
+   "px": [
+    4,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=2]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    -9,
+    151,
+    2,
+    "north"
+   ],
+   "px": [
+    8,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=3]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    -9,
+    151,
+    2,
+    "north"
+   ],
+   "px": [
+    12,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "rift vault list",
+   "expect": "Orange/Magenta/Light Blue"
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=5]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    -3,
+    151,
+    2,
+    "east"
+   ],
+   "px": [
+    4,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=6]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    -3,
+    151,
+    2,
+    "east"
+   ],
+   "px": [
+    8,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=4]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    -3,
+    151,
+    2,
+    "east"
+   ],
+   "px": [
+    12,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "rift vault list",
+   "expect": "Lime/Pink/Yellow"
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=7]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    3,
+    151,
+    2,
+    "south"
+   ],
+   "px": [
+    4,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=8]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    3,
+    151,
+    2,
+    "south"
+   ],
+   "px": [
+    8,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=9]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    3,
+    151,
+    2,
+    "south"
+   ],
+   "px": [
+    12,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "rift vault list",
+   "expect": "Gray/Light Gray/Cyan"
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=12]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    9,
+    151,
+    2,
+    "west"
+   ],
+   "px": [
+    4,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=10]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    9,
+    151,
+    2,
+    "west"
+   ],
+   "px": [
+    8,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=11]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    9,
+    151,
+    2,
+    "west"
+   ],
+   "px": [
+    12,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "rift vault list",
+   "expect": "Brown/Purple/Blue"
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=15]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    -9,
+    151,
+    6,
+    "north"
+   ],
+   "px": [
+    4,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=13]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    -9,
+    151,
+    6,
+    "north"
+   ],
+   "px": [
+    8,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=14]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    -9,
+    151,
+    6,
+    "north"
+   ],
+   "px": [
+    12,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "rift vault list",
+   "expect": "Black/Green/Red"
+  },
+  {
+   "cmd": "gamemode spectator"
+  },
+  {
+   "cmd": "tp @s 0 153.5 -1.5 0 18"
+  },
+  {
+   "wait": 1
+  },
+  {
+   "shot": "inlays_north_faces"
+  },
+  {
+   "cmd": "tp @s 0 153.5 4.5 180 18"
+  },
+  {
+   "wait": 1
+  },
+  {
+   "shot": "inlays_south_faces"
+  },
+  {
+   "cmd": "tp @s 0 153.5 4.5 0 18"
+  },
+  {
+   "wait": 1
+  },
+  {
+   "shot": "inlays_east_west"
+  },
+  {
+   "cmd": "gamemode creative"
+  },
+  {
+   "note": "Pipes: hopper in, Personal export off by default, export on, a side set to Off; comparator",
+   "wait": 0
+  },
+  {
+   "cmd": "item replace entity @s hotbar.0 with draconicascension:drake_rift_vault"
+  },
+  {
+   "key": "1"
+  },
+  {
+   "aim": [
+    -13,
+    150,
+    -2,
+    "up"
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "item replace entity @s hotbar.4 with draconicascension:rift_colour_key[draconicascension:rift_colour=4]"
+  },
+  {
+   "key": "5"
+  },
+  {
+   "aim": [
+    -13,
+    151,
+    -2,
+    "south"
+   ],
+   "px": [
+    4,
+    11
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Yellow/White/White Drake, ([\\d,]+) items",
+     "=",
+     0
+    ],
+    [
+     "Yellow/White/White Drake, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     1
+    ]
+   ]
+  },
+  {
+   "cmd": "setblock -13 151 -1 minecraft:comparator[facing=north]"
+  },
+  {
+   "wait": 1
+  },
+  {
+   "cmd": "data get block -13 151 -1 OutputSignal",
+   "expectNum": [
+    "data: (\\d+)",
+    "=",
+    0
+   ],
+   "note": "empty: comparator 0"
+  },
+  {
+   "cmd": "setblock -13 152 -2 minecraft:hopper[facing=down]"
+  },
+  {
+   "cmd": "item replace block -13 152 -2 container.0 with minecraft:cobblestone 5"
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Yellow/White/White Drake, ([\\d,]+) items",
+     "=",
+     5
+    ]
+   ],
+   "retry": 10
+  },
+  {
+   "cmd": "data get block -13 151 -1 OutputSignal",
+   "expectNum": [
+    "data: (\\d+)",
+    ">=",
+    1
+   ],
+   "retry": 5
+  },
+  {
+   "cmd": "setblock -13 150 -2 minecraft:hopper[facing=down]",
+   "note": "hopper under the vault"
+  },
+  {
+   "wait": 4
+  },
+  {
+   "cmd": "execute if items block -13 150 -2 container.* minecraft:cobblestone",
+   "expectFail": true,
+   "note": "export is off by default for Personal: the hopper below gets nothing"
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Yellow/White/White Drake, ([\\d,]+) items",
+     "=",
+     5
+    ]
+   ]
+  },
+  {
+   "key": "7",
+   "note": "empty hand (hotbar 7 stays empty)"
+  },
+  {
+   "aim": [
+    -13,
+    151,
+    -2,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1.5
+  },
+  {
+   "screen": "VaultScreen",
+   "stopOnFail": true
+  },
+  {
+   "click": [
+    423,
+    0
+   ],
+   "fromSlot": 36
+  },
+  {
+   "click": [
+    4,
+    37
+   ],
+   "fromSlot": 36,
+   "note": "export on"
+  },
+  {
+   "shot": "settings_export_on"
+  },
+  {
+   "key": "escape",
+   "settle": 1
+  },
+  {
+   "key": "escape",
+   "ifScreen": "VaultScreen",
+   "settle": 1
+  },
+  {
+   "cmd": "execute if items block -13 150 -2 container.* minecraft:cobblestone",
+   "expectNum": [
+    "result",
+    "=",
+    5
+   ],
+   "retry": 15
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Yellow/White/White Drake, ([\\d,]+) items",
+     "=",
+     0
+    ]
+   ]
+  },
+  {
+   "cmd": "data get block -13 151 -1 OutputSignal",
+   "expectNum": [
+    "data: (\\d+)",
+    "=",
+    0
+   ],
+   "retry": 5
+  },
+  {
+   "key": "7",
+   "note": "empty hand (hotbar 7 stays empty)"
+  },
+  {
+   "aim": [
+    -13,
+    151,
+    -2,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1.5
+  },
+  {
+   "screen": "VaultScreen",
+   "stopOnFail": true
+  },
+  {
+   "click": [
+    423,
+    0
+   ],
+   "fromSlot": 36
+  },
+  {
+   "click": [
+    65,
+    15
+   ],
+   "fromSlot": 36,
+   "note": "Up: Both -> Off"
+  },
+  {
+   "shot": "settings_up_off"
+  },
+  {
+   "key": "escape",
+   "settle": 1
+  },
+  {
+   "key": "escape",
+   "ifScreen": "VaultScreen",
+   "settle": 1
+  },
+  {
+   "cmd": "item replace block -13 152 -2 container.0 with minecraft:cobblestone 3"
+  },
+  {
+   "wait": 4
+  },
+  {
+   "cmd": "execute if items block -13 152 -2 container.* minecraft:cobblestone",
+   "expectNum": [
+    "result",
+    "=",
+    3
+   ],
+   "note": "the top side is Off: nothing goes in"
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Yellow/White/White Drake, ([\\d,]+) items",
+     "=",
+     0
+    ]
+   ]
+  },
+  {
+   "note": "Scope and gem: Public (left-click: Personal -> Public when the owner has no team)",
+   "wait": 0
+  },
+  {
+   "key": "7",
+   "note": "empty hand (hotbar 7 stays empty)"
+  },
+  {
+   "aim": [
+    -13,
+    151,
+    -2,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1.5
+  },
+  {
+   "screen": "VaultScreen",
+   "stopOnFail": true
+  },
+  {
+   "click": [
+    423,
+    0
+   ],
+   "fromSlot": 36
+  },
+  {
+   "wait": 0.5
+  },
+  {
+   "click": [
+    113,
+    36
+   ],
+   "fromSlot": 36
+  },
+  {
+   "shot": "settings_public"
+  },
+  {
+   "key": "escape",
+   "settle": 1
+  },
+  {
+   "key": "escape",
+   "ifScreen": "VaultScreen",
+   "settle": 1
+  },
+  {
+   "cmd": "rift vault list",
+   "expect": "Public"
+  },
+  {
+   "cmd": "gamemode spectator"
+  },
+  {
+   "cmd": "tp @s -12.5 153.2 0.20000000000000018 180 40"
+  },
+  {
+   "wait": 1
+  },
+  {
+   "shot": "gem_public"
+  },
+  {
+   "cmd": "tp @s -5.5 153.2 -3.8 180 40"
+  },
+  {
+   "wait": 1
+  },
+  {
+   "shot": "gem_personal"
+  },
+  {
+   "cmd": "gamemode creative"
+  },
+  {
+   "note": "Jade on the Chaotic vault, with and without Shift (details)",
+   "wait": 0
+  },
+  {
+   "key": "7"
+  },
+  {
+   "aim": [
+    6,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "wait": 1
+  },
+  {
+   "shot": "jade"
+  },
+  {
+   "shot": "jade_shift",
+   "holdKey": "left.shift"
+  },
+  {
+   "note": "Break the Drake vault (survival): items stay in the channel; replace it; recover it by command",
+   "wait": 0
+  },
+  {
+   "cmd": "clear @s"
+  },
+  {
+   "cmd": "gamemode survival"
+  },
+  {
+   "cmd": "item replace entity @s hotbar.1 with minecraft:netherite_pickaxe"
+  },
+  {
+   "key": "2"
+  },
+  {
+   "aim": [
+    -6,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "mine": true,
+   "timeoutMs": 15000
+  },
+  {
+   "cmd": "tp @s -5.5 151 -5.5",
+   "note": "stand where it dropped to pick it up"
+  },
+  {
+   "cmd": "execute if block -6 151 -6 minecraft:air",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "wait": 1.5
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Red/White/White Drake, ([\\d,]+) items",
+     "=",
+     146
+    ],
+    [
+     "Red/White/White Drake, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     0
+    ]
+   ]
+  },
+  {
+   "cmd": "rift vault orphans",
+   "expectNum": [
+    "no vault: (\\d+)",
+    "=",
+    1
+   ]
+  },
+  {
+   "cmd": "execute if items entity @s hotbar.0 draconicascension:drake_rift_vault",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ],
+   "note": "the broken vault dropped and was picked up"
+  },
+  {
+   "cmd": "gamemode creative"
+  },
+  {
+   "key": "1"
+  },
+  {
+   "aim": [
+    -6,
+    150,
+    -6,
+    "up"
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Red/White/White Drake, ([\\d,]+) items",
+     "=",
+     146
+    ],
+    [
+     "Red/White/White Drake, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     1
+    ]
+   ]
+  },
+  {
+   "cmd": "gamemode survival"
+  },
+  {
+   "key": "2"
+  },
+  {
+   "aim": [
+    -6,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "mine": true,
+   "timeoutMs": 15000
+  },
+  {
+   "cmd": "tp @s -5.5 151 -5.5"
+  },
+  {
+   "wait": 1.5
+  },
+  {
+   "cmd": "clear @s draconicascension:drake_rift_vault"
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Red/White/White Drake, ([\\d,]+) items",
+     "=",
+     146
+    ],
+    [
+     "Red/White/White Drake, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     0
+    ]
+   ]
+  },
+  {
+   "cmd": "rift vault recover vaultbot"
+  },
+  {
+   "cmd": "execute if items entity @s hotbar.0 draconicascension:drake_rift_vault",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "cmd": "gamemode creative"
+  },
+  {
+   "key": "1"
+  },
+  {
+   "aim": [
+    -6,
+    150,
+    -6,
+    "up"
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Red/White/White Drake, ([\\d,]+) items",
+     "=",
+     146
+    ],
+    [
+     "Red/White/White Drake, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     1
+    ]
+   ]
+  },
+  {
+   "cmd": "rift vault orphans",
+   "expectNum": [
+    "no vault: (\\d+)",
+    "=",
+    0
+   ]
+  },
+  {
+   "note": "Restart: everything persists",
+   "wait": 0
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    "shown of (\\d+)",
+    ">=",
+    1
+   ]
+  },
+  {
+   "restart": true,
+   "stopOnFail": true
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Red/White/White Drake, ([\\d,]+) items",
+     "=",
+     146
+    ],
+    [
+     "Red/White/White Drake, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     1
+    ]
+   ]
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Blue/White/White Wyvern, ([\\d,]+) items",
+     "=",
+     256
+    ],
+    [
+     "Blue/White/White Wyvern, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     1
+    ]
+   ]
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Green/White/White Draconic, ([\\d,]+) items",
+     "=",
+     512
+    ],
+    [
+     "Green/White/White Draconic, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     1
+    ]
+   ]
+  },
+  {
+   "cmd": "rift vault list",
+   "expectNum": [
+    [
+     "Purple/White/White Chaotic, ([\\d,]+) items",
+     "=",
+     896
+    ],
+    [
+     "Purple/White/White Chaotic, [\\d,]+ items, (\\d+) vaults",
+     "=",
+     1
+    ]
+   ]
+  },
+  {
+   "cmd": "rift vault list",
+   "expect": "Orange/Magenta/Light Blue"
+  },
+  {
+   "cmd": "rift vault info vaultbot",
+   "expect": "vaultbot"
+  },
+  {
+   "cmd": "execute if items block -13 150 -2 container.* minecraft:cobblestone",
+   "expectNum": [
+    "result",
+    "=",
+    5
+   ]
+  },
+  {
+   "cmd": "execute if block 3 151 10 draconicascension:draconic_rift_vault[facing=south]",
+   "expectNum": [
+    "result",
+    "=",
+    1
+   ]
+  },
+  {
+   "key": "7",
+   "note": "empty hand (hotbar 7 stays empty)"
+  },
+  {
+   "aim": [
+    6,
+    151,
+    -6,
+    "south"
+   ],
+   "px": [
+    8,
+    4
+   ]
+  },
+  {
+   "use": true,
+   "settle": 1.5
+  },
+  {
+   "screen": "VaultScreen",
+   "stopOnFail": true
+  },
+  {
+   "slotCheck": 36,
+   "item": "minecraft:cobblestone",
+   "count": [
+    ">=",
+    1
+   ]
+  },
+  {
+   "shot": "after_restart_chaotic"
+  },
+  {
+   "key": "escape",
+   "settle": 1
+  },
+  {
+   "key": "escape",
+   "ifScreen": "VaultScreen",
+   "settle": 1
+  }
+ ]
+}

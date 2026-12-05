@@ -11,12 +11,15 @@ Usage:
 Each step is one object with one verb key (plus optional "note", "optional", "stopOnFail",
 "ifScreen": run the step only when that screen is open, else it passes as not needed):
     {"cmd": "give @s minecraft:stone", "expect": "Gave"}  server command as the player
+                                                         ("expectFail": true = must fail)
     {"shot": "name"}                                     screenshot, copied into the report folder;
                                                          fails on missing-texture magenta
                                                          unless "allowMagenta": true
     {"click": "Button label"} / {"click": [x, y]}        GUI click (label = vanilla widgets only;
                                                          x,y = GUI coords = screenshot px / 2 after
                                                          --prep; the only way into BlockUI windows)
+                                                         "fromSlot": n = x,y relative to that slot;
+                                                         "button": 1 right, "shift": true
     {"key": "escape"}                                    real keypress
     {"use": true}                                        right-click with the held item
     {"screen": "CreateWorldScreen"}                      assert open screen class contains this
@@ -94,6 +97,9 @@ def run_cmd(port, step):
     if not ok:
         return False, r
     text = r.get("output", "")
+    if step.get("expectFail"):
+        # the check is that it fails, e.g. `execute if items ...` with nothing there (a count of 0)
+        return (False, f"expected a failure, it worked: {text}") if r.get("success") else (True, f"failed as expected: {text}")
     if not r.get("success"):
         return False, f"command failed: {text}"
     if "expect" in step and step["expect"] not in text:
@@ -296,6 +302,10 @@ def run_step(port, step, out, n, ctx=None):
         if isinstance(c, str):
             args = ["click", "--text", c]
         else:
+            if "fromSlot" in step:
+                # offset from a slot's centre: a modular GUI's buttons move with its grid (width per tier etc.)
+                base = find_slot(screen_slots(port), step["fromSlot"])
+                c = [base["x"] + c[0], base["y"] + c[1]]
             # pointer first: modular GUIs (Brandon's Core) take hover from the real pointer's last frame
             gb(port, "cursor", str(c[0]), str(c[1]))
             time.sleep(0.3)
@@ -303,7 +313,7 @@ def run_step(port, step, out, n, ctx=None):
         args += ["--button", str(step.get("button", 0))] + (["--shift"] if step.get("shift") else [])
         ok, r = gb(port, *args)
         time.sleep(step.get("settle", 1))   # screens change a frame or more after the click
-        return ok, r if not ok else json.dumps(r)[:200]
+        return ok, r if not ok else (f"at {c[0]},{c[1]} " if not isinstance(c, str) else "") + json.dumps(r)[:200]
     if "hover" in step:
         # move the pointer onto a slot/widget (GUI coords = screenshot pixel / 2) and let the tooltip draw
         h = step["hover"]

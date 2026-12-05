@@ -76,9 +76,9 @@ Needs Windows (the launcher uses `gradlew.bat` and `taskkill`; the step runner i
 
 | Step | Does |
 |---|---|
-| `{"cmd": "give @s x", "expect": "Gave"}` | Server command as the player. Fails if it errors or the text is missing. `"retry": 90` re-runs it for up to 90 s until it passes (wait for a condition) |
+| `{"cmd": "give @s x", "expect": "Gave"}` | Server command as the player. Fails if it errors or the text is missing. `"retry": 90` re-runs it for up to 90 s until it passes (wait for a condition). `"expectFail": true` = it must fail (e.g. `execute if items ...` finding nothing) |
 | `{"shot": "name"}` | Screenshot → `NN-name.png`; missing-texture check |
-| `{"click": "Label"}` / `{"click": [x, y]}` | Click a vanilla widget by label, or GUI coordinates (screenshot pixel / 2) |
+| `{"click": "Label"}` / `{"click": [x, y]}` | Click a vanilla widget by label, or GUI coordinates (screenshot pixel / 2). `"fromSlot": 36` = coordinates relative to that slot's centre (a modular GUI's buttons move with its grid); `"button": 1` right-click, `"shift": true` |
 | `{"hover": [x, y]}` | Move the pointer to GUI coordinates and wait (`"settle"`, default 1.5 s) so a tooltip shows; follow with a `shot` |
 | `{"key": "e"}` | Real key press (`"settle": s` = wait after) |
 | `{"use": true}` | Right-click with the held item (select it first, e.g. `{"key": "1"}`) |
