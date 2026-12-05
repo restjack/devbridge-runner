@@ -1,0 +1,51 @@
+{
+  "about": "Live self-test of the runner's input steps on vanilla blocks; runs under any project: mctest.py run <project> --scripts selftest.json. Chest slots: 0-26 chest, 27-53 inventory, 54-62 hotbar.",
+  "steps": [
+    {"waitWorld": 180, "stopOnFail": true},
+    {"cmd": "gamemode creative"},
+    {"cmd": "clear @s", "optional": true},
+    {"cmd": "fill -4 151 -6 4 154 -2 minecraft:air", "optional": true},
+    {"cmd": "setblock 0 151 -4 minecraft:chest[facing=south]"},
+    {"cmd": "item replace entity @s hotbar.0 with minecraft:cobblestone 64"},
+    {"key": "9"},
+
+    {"note": "aim + use opens the chest", "aim": [0, 151, -4, "south"]},
+    {"use": true, "settle": 1.5},
+    {"screen": "ContainerScreen", "stopOnFail": true},
+
+    {"note": "Shift-click hotbar 1 into the chest", "slot": 54, "shift": true},
+    {"slotCheck": 0, "item": "minecraft:cobblestone", "count": 64},
+    {"slotCheck": 54, "count": 0},
+    {"note": "pick it all up, put it down in chest slot 1", "slot": 0},
+    {"slotCheck": "carried", "item": "minecraft:cobblestone", "count": 64},
+    {"slot": 1},
+    {"note": "right-click takes half", "slot": 1, "button": 1},
+    {"slotCheck": "carried", "count": 32},
+    {"slot": 2},
+    {"note": "hover + number key 4 swaps chest slot 2 into hotbar 4", "slot": 2, "swap": 4},
+    {"slotCheck": 57, "item": "minecraft:cobblestone", "count": 32},
+    {"slotCheck": 2, "count": 0},
+    {"key": "escape"},
+
+    {"note": "type: a command typed into chat", "key": "t", "settle": 1},
+    {"type": "/setblock 3 151 -4 minecraft:gold_block"},
+    {"key": "enter", "settle": 1},
+    {"cmd": "execute if block 3 151 -4 minecraft:gold_block", "expectNum": ["result", "=", 1]},
+
+    {"note": "mine in survival (creative breaks on through to the block behind)", "cmd": "gamemode survival"},
+    {"cmd": "setblock 3 151 -4 minecraft:dirt"},
+    {"aim": [3, 151, -4, "south"]},
+    {"mine": true},
+    {"cmd": "execute if block 3 151 -4 minecraft:air", "expectNum": ["result", "=", 1]},
+    {"cmd": "gamemode creative"},
+
+    {"note": "number check on output text", "cmd": "clear @s minecraft:cobblestone 0", "expectNum": ["Found (\\d+)", "=", 32]},
+    {"shot": "selftest_sneak", "holdKey": "left.shift"},
+
+    {"cmd": "setblock 3 152 -4 minecraft:emerald_block"},
+    {"restart": true},
+    {"cmd": "execute if block 3 152 -4 minecraft:emerald_block", "expectNum": ["result", "=", 1]},
+    {"cmd": "execute if items block 0 151 -4 container.1 minecraft:cobblestone", "expectNum": ["result", "=", 32]},
+    {"cmd": "clear @s minecraft:cobblestone 0", "expectNum": ["Found (\\d+)", "=", 32]}
+  ]
+}

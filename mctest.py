@@ -25,6 +25,22 @@ Each step is one object with one verb key (plus optional "note", "optional", "st
     {"waitWorld": 180}                                   wait until a world is loaded, no screen open
     {"look": true}                                       log what the crosshair hits
     {"hud": false}                                       hide/show HUD
+    {"mine": true}                                       break the block under the crosshair
+    {"aim": [x, y, z, "north"], "px": [8, 8]}            stand in front of that block face and look
+                                                         at a point on it (face pixels from the
+                                                         viewer's left / from the bottom); checked
+                                                         with look
+    {"slot": 36}                                         click slot 36 of the open container screen
+                                                         ("button": 1 right, "shift": true,
+                                                         "swap": 1 = hover + number key 1, "f" offhand)
+    {"slotCheck": 36, "item": "minecraft:stone", "count": [">=", 1]}
+                                                         check a slot ("carried" = the cursor item)
+    {"type": "text"}                                     type into the focused text box
+    {"restart": true}                                    save + quit, relaunch, same world (run mode)
+    cmd + "expectNum": ["([\\d,]+) items", ">=", 64]     number from the output (or "result", the
+                                                         command's return value) compared; a list
+                                                         of these checks them all
+    shot + "holdKey": "left.shift"                       hold a key while the screenshot is taken
 
 Every step runs through the `gamebridge` CLI (pip install -e <devbridge>/gamebridge), so all its
 checks (unique label match, screen-open guards) apply. Writes report.md + report.json into --out.
@@ -34,6 +50,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -81,7 +98,139 @@ def run_cmd(port, step):
         return False, f"command failed: {text}"
     if "expect" in step and step["expect"] not in text:
         return False, f"expected {step['expect']!r} in: {text}"
+    if "expectNum" in step:
+        good, why = check_numbers(step["expectNum"], text, r.get("result"))
+        if not good:
+            return False, why
+        return True, f"{why} | {text}"
     return True, text
+
+
+OPS = {"=": lambda a, b: a == b, "==": lambda a, b: a == b, "!=": lambda a, b: a != b,
+       ">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, "<": lambda a, b: a < b}
+
+
+def compare(got, want):
+    """want: a number (equal) or [op, number]. Returns (ok, 'got OP want')."""
+    op, n = want if isinstance(want, list) else ("=", want)
+    if op not in OPS:
+        raise ValueError(f"unknown compare {op!r}; use one of {' '.join(OPS)}")
+    return OPS[op](got, n), f"{got} {op} {n}"
+
+
+def check_numbers(spec, text, result=None):
+    """expectNum: [pattern, op, value] or a list of them. pattern = a regex whose first group is a
+    number (thousands commas allowed), or "result" for the command's return value."""
+    checks = spec if spec and isinstance(spec[0], list) else [spec]
+    said = []
+    for pattern, op, want in checks:
+        if pattern == "result":
+            got = result
+        else:
+            m = re.search(pattern, text)
+            got = float(m.group(1).replace(",", "").replace("_", "")) if m else None
+            got = int(got) if got is not None and got.is_integer() else got
+        if got is None:
+            return False, f"no number for {pattern!r} in: {text}"
+        good, what = compare(got, [op, want])
+        if not good:
+            return False, f"expected {what.split(' ', 1)[1]}, got {got} ({pattern!r})"
+        said.append(what)
+    return True, ", ".join(said)
+
+
+# Face normals and, for side faces, the viewer's left as they look at the face.
+FACES = {"north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0),
+         "up": (0, 1, 0), "down": (0, -1, 0)}
+EYE = 1.62
+
+
+def aim_pose(x, y, z, face, px=(8, 8), dist=2.5, feet=None):
+    """Where to stand and how to look so the crosshair lands on block (x, y, z), on `face`, at face
+    pixel px = (from the viewer's left edge, from the bottom edge), 0-16. Up/down faces: px is
+    (west to east, south to north) as seen standing south of the block. Returns (feet, yaw, pitch, target)."""
+    nx, ny, nz = FACES[face]
+    u, v = px[0] / 16, px[1] / 16
+    if ny == 0:
+        lx, lz = -nz, nx                  # viewer looks along -n; their left is (d.z, -d.x) with d = -n
+        tx = x + 0.5 + nx * 0.499 + lx * (0.5 - u)
+        tz = z + 0.5 + nz * 0.499 + lz * (0.5 - u)
+        ty = y + v
+        stand = feet or (x + 0.5 + nx * dist, y, z + 0.5 + nz * dist)
+    else:
+        tx, tz = x + u, z + 1 - v
+        ty = y + 0.5 + ny * 0.499
+        stand = feet or (x + 0.5, y + 1 if ny > 0 else y - 2, z + 0.5 + dist)
+    dx, dy, dz = tx - stand[0], ty - (stand[1] + EYE), tz - stand[2]
+    yaw = math.degrees(math.atan2(-dx, dz))
+    pitch = -math.degrees(math.atan2(dy, math.hypot(dx, dz)))
+    return stand, round(yaw, 2), round(pitch, 2), (tx, ty, tz)
+
+
+def run_aim(port, step):
+    x, y, z, face = step["aim"]
+    stand, yaw, pitch, _ = aim_pose(x, y, z, face, step.get("px", (8, 8)), step.get("dist", 2.5), step.get("from"))
+    good, detail = run_cmd(port, {"cmd": f"tp @s {stand[0]} {stand[1]} {stand[2]} {yaw} {pitch}"})
+    if not good:
+        return False, detail
+    time.sleep(step.get("settle", 0.5))
+    ok, r = gb(port, "look")
+    if not ok:
+        return False, r
+    hit = r.get("hit") or {}
+    at = hit.get("pos")
+    if at != [x, y, z] or str(hit.get("face", "")).lower() != face:
+        return False, f"crosshair on {hit.get('block')} {at} face {hit.get('face')}, wanted {[x, y, z]} {face}"
+    return True, f"on {hit.get('block')} {at} {face}"
+
+
+def screen_slots(port):
+    ok, r = gb(port, "screen", "--slots")
+    if not ok:
+        raise RuntimeError(r)
+    if "slots" not in r:
+        raise RuntimeError(f"no container screen open (screen is {r.get('screen')})")
+    return r
+
+
+def find_slot(scr, index):
+    for s in scr["slots"]:
+        if s["index"] == index:
+            return s
+    raise RuntimeError(f"no slot {index}; the screen has {len(scr['slots'])}")
+
+
+def run_slot(port, step):
+    s = find_slot(screen_slots(port), step["slot"])
+    if not s.get("active"):
+        return False, f"slot {step['slot']} is not active (hidden or scrolled away)"
+    if "swap" in step:
+        ok, r = gb(port, "cursor", str(s["x"]), str(s["y"]))
+        if ok:
+            time.sleep(0.3)   # hovered slot is picked up on the next frame
+            ok, r = gb(port, "key", str(step["swap"]))
+    else:
+        ok, r = gb(port, "cursor", str(s["x"]), str(s["y"]))   # pointer first, as for a coordinate click
+        time.sleep(0.3)
+        args = ["click", str(s["x"]), str(s["y"]), "--button", str(step.get("button", 0))]
+        if ok:
+            ok, r = gb(port, *args, *(["--shift"] if step.get("shift") else []))
+    time.sleep(step.get("settle", 0.7))
+    return ok, r if not ok else f"slot {s['index']} at {s['x']},{s['y']} ({s.get('item')} x{s.get('count')})"
+
+
+def run_slot_check(port, step):
+    scr = screen_slots(port)
+    which = step["slotCheck"]
+    s = scr["carried"] if which == "carried" else find_slot(scr, which)
+    said = f"{which}: {s.get('item')} x{s.get('count')}"
+    if "item" in step and s.get("item") != step["item"]:
+        return False, f"{said}, wanted {step['item']}"
+    if "count" in step:
+        good, what = compare(s.get("count", 0), step["count"])
+        if not good:
+            return False, f"{said}, wanted count {what.split(' ', 1)[1]}"
+    return True, said
 
 
 # Missing-texture checkerboard = pure magenta (248,0,248) + black; lighting only scales it, green stays ~0.
@@ -104,7 +253,7 @@ def screen_matches(cur, want):
     return cur in ("None", "") if want == "none" else want in cur
 
 
-def run_step(port, step, out, n):
+def run_step(port, step, out, n, ctx=None):
     if "ifScreen" in step:
         # run the step only when this screen is open (for GUIs that don't always end up in the same place)
         ok, r = gb(port, "screen")
@@ -121,7 +270,19 @@ def run_step(port, step, out, n):
                 return good, detail
             time.sleep(2)
     if "shot" in step:
-        ok, r = gb(port, "shot", step["shot"])
+        held = step.get("holdKey")
+        if held:
+            # key down, picture, key up (e.g. Shift for Jade's details). Not a timed hold: devbridge
+            # answers one request at a time, so the shot would wait for the hold to end.
+            ok, r = gb(port, "key", held, "--down")
+            if not ok:
+                return False, r
+            time.sleep(step.get("holdSettle", 1))
+        try:
+            ok, r = gb(port, "shot", step["shot"])
+        finally:
+            if held:
+                gb(port, "key", held, "--up")
         if not ok:
             return False, r
         dest = out / f"{n:02d}-{step['shot']}.png"
@@ -132,7 +293,14 @@ def run_step(port, step, out, n):
         return True, dest.name
     if "click" in step:
         c = step["click"]
-        args = ["click", "--text", c] if isinstance(c, str) else ["click", str(c[0]), str(c[1])]
+        if isinstance(c, str):
+            args = ["click", "--text", c]
+        else:
+            # pointer first: modular GUIs (Brandon's Core) take hover from the real pointer's last frame
+            gb(port, "cursor", str(c[0]), str(c[1]))
+            time.sleep(0.3)
+            args = ["click", str(c[0]), str(c[1])]
+        args += ["--button", str(step.get("button", 0))] + (["--shift"] if step.get("shift") else [])
         ok, r = gb(port, *args)
         time.sleep(step.get("settle", 1))   # screens change a frame or more after the click
         return ok, r if not ok else json.dumps(r)[:200]
@@ -164,6 +332,29 @@ def run_step(port, step, out, n):
     if "look" in step:
         ok, r = gb(port, "look")
         return ok, r if not ok else json.dumps(r)[:300]
+    if "mine" in step:
+        args = ["mine", "--expect-broken"]
+        if step.get("timeoutMs"):
+            args += ["--timeout-ms", str(step["timeoutMs"])]
+        ok, r = gb(port, *args)
+        time.sleep(step.get("settle", 0.5))
+        return ok, r if not ok else f"broke {r.get('block')} at {r.get('x')} {r.get('y')} {r.get('z')} in {r.get('heldMs')} ms"
+    if "aim" in step:
+        return run_aim(port, step)
+    if "slot" in step:
+        return run_slot(port, step)
+    if "slotCheck" in step:
+        return run_slot_check(port, step)
+    if "type" in step:
+        ok, r = gb(port, "type", step["type"])
+        time.sleep(step.get("settle", 0.5))
+        if ok and r.get("handled", 0) < r.get("typed", 0):
+            return False, f"only {r.get('handled')} of {r.get('typed')} characters taken (is the text box focused?)"
+        return ok, r if not ok else f"typed {step['type']!r}"
+    if "restart" in step:
+        if not (ctx and ctx.get("restart")):
+            return False, "restart needs `mctest.py run` (it relaunches the game)"
+        return ctx["restart"]()
     if "hud" in step:
         ok, r = gb(port, "hud", "on" if step["hud"] else "off")
         return ok, r if not ok else "hud " + ("on" if step["hud"] else "off")
@@ -211,6 +402,8 @@ def stamp_now():
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):   # reports carry arrows etc.; a redirected cp1252 console can't print them
+        stream.reconfigure(errors="replace")
     if len(sys.argv) > 1 and sys.argv[1] == "run":
         return run_project(sys.argv[2:])
     if len(sys.argv) > 1 and sys.argv[1] == "scanlog":
@@ -299,9 +492,11 @@ def enter_world(port, run_dir, seconds=300):
 def wait_for_bridge(port, proc, seconds, log):
     end = time.time() + seconds
     while time.time() < end:
-        if proc.poll() is not None:
-            tail = Path(log).read_text(encoding="utf-8", errors="replace").splitlines()[-25:]
-            return False, "game/gradle exited before devbridge answered:\n" + "\n".join(tail)
+        text = Path(log).read_text(encoding="utf-8", errors="replace")
+        if proc.poll() is not None or "Failed to start FML" in text:
+            # FML's error screen keeps the game open with no devbridge: don't wait out the boot timeout
+            tail = text.splitlines()[-25:]
+            return False, "game/gradle exited (or FML refused to load) before devbridge answered:\n" + "\n".join(tail)
         ok, _ = gb(port, "ping", timeout=10)
         if ok:
             return True, ""
@@ -480,24 +675,39 @@ def run_project(argv):
     if cfg.get("javaHome"):
         env["JAVA_HOME"] = cfg["javaHome"]
     task = cfg.get("gradleTask", "runClient")
-    print(f"launching {task} in {repo} (log: {log})")
     started = time.time()
-    with open(log, "w", encoding="utf-8") as lf:
-        proc = subprocess.Popen(["cmd", "/c", str(repo / "gradlew.bat"), task, "--no-daemon", "--console=plain"],
-                                cwd=repo, env=env, stdout=lf, stderr=subprocess.STDOUT)
-    results = []
-    try:
-        ok, why = wait_for_bridge(port, proc, cfg.get("bootSeconds", 900), log)
+    latest = run_dir / "logs" / "latest.log"
+    game = {"proc": None, "logs": []}   # logs: game logs of sessions a restart ended
+
+    def launch(mode):
+        print(f"launching {task} in {repo} (log: {log})")
+        with open(log, mode, encoding="utf-8") as lf:
+            game["proc"] = subprocess.Popen(["cmd", "/c", str(repo / "gradlew.bat"), task, "--no-daemon",
+                                             "--console=plain"], cwd=repo, env=env, stdout=lf, stderr=subprocess.STDOUT)
+        ok, why = wait_for_bridge(port, game["proc"], cfg.get("bootSeconds", 900), log)
         if ok:
             print("client up; entering world")
             ok, why = enter_world(port, run_dir)
+        return ok, why
+
+    def restart():
+        """Save + quit, relaunch the same world (saves/ is left alone), carry on. One client at a time:
+        the old one is gone (killed if it hangs) before the new one starts."""
+        stop_game(port, game["proc"])
+        if latest.is_file() and latest.stat().st_mtime >= started:
+            game["logs"].append(latest.read_text(encoding="utf-8", errors="replace"))
+        return launch("a")
+
+    results = []
+    try:
+        ok, why = launch("w")
         if not ok:
             results.append(("(launch)", 0, 1, why))
         else:
             print(f"in world {why!r}")
             for sp in scripts:
                 try:
-                    passed, total = run_script(sp, port, out / sp.stem)
+                    passed, total = run_script(sp, port, out / sp.stem, {"restart": restart})
                     results.append((sp.name, passed, total, ""))
                 except Exception as e:  # bad JSON, client gone: record it, keep the summary
                     results.append((sp.name, 0, 1, f"{type(e).__name__}: {e}"))
@@ -505,22 +715,24 @@ def run_project(argv):
                     results.append(("(game died)", 0, 1, "client stopped answering; see the script report"))
                     break
     finally:
-        if a.keep_open and proc.poll() is None:
+        proc = game["proc"]
+        if a.keep_open and proc and proc.poll() is None:
             print("leaving the game open (--keep-open)")
-        else:
+        elif proc:
             stop_game(port, proc)
 
     scripts_ok = bool(results) and all(t and p == t for _, p, t, _ in results)
     if a.make_template:
-        if scripts_ok and proc.poll() is not None:
+        if scripts_ok and proc and proc.poll() is not None:
             note_tpl = save_template(run_dir, tpl)
         else:
             note_tpl = "template NOT saved: the run failed or the game is still open"
         print(note_tpl)
 
-    latest = run_dir / "logs" / "latest.log"
     if latest.is_file() and latest.stat().st_mtime >= started:   # an older run's log would lie
-        shutil.copy2(latest, out / "latest.log")
+        # every session of this run (a restart step starts a new latest.log), in order
+        text = "".join(game["logs"]) + latest.read_text(encoding="utf-8", errors="replace")
+        (out / "latest.log").write_text(text, encoding="utf-8")
     new, note = scan_log(out / "latest.log", HERE / "baselines" / f"{cfg_path.stem}-log.txt", a.accept_log,
                          create=scripts_ok, rules=cfg.get("logNormalize", []))
 
@@ -546,7 +758,7 @@ def run_project(argv):
     sys.exit(0 if good else 1)
 
 
-def run_script(script, port, out):
+def run_script(script, port, out, ctx=None):
     """Run one step script against an already-running client. Returns (passed, total).
     Raises RuntimeError when no client answers."""
     script = Path(script)
@@ -564,7 +776,7 @@ def run_script(script, port, out):
     for n, step in enumerate(steps, 1):
         t = time.time()
         try:
-            good, detail = run_step(port, step, out, n)
+            good, detail = run_step(port, step, out, n, ctx)
         except Exception as e:  # a crashed step is a failed step, the run goes on
             good, detail = False, f"{type(e).__name__}: {e}"
         hard_fail = not good and not step.get("optional")
