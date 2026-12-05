@@ -85,7 +85,7 @@ Needs Windows (the launcher uses `gradlew.bat` and `taskkill`; the step runner i
 | `{"wait": 2}` / `{"waitWorld": 180}` | Sleep / wait for a loaded world with no screen |
 | `{"look": true}` / `{"hud": false}` | Log what the crosshair hits / hide the HUD |
 
-Any step: `"optional": true` (a failure is a SKIP), `"stopOnFail": true` (end the script), `"note": "..."`.
+Any step: `"optional": true` (a failure is a SKIP), `"stopOnFail": true` (end the script), `"ifScreen": "none"` (run it only when that screen is open, e.g. reopen an inventory a mod sometimes closes), `"note": "..."`.
 
 `scripts/minecolonies-setup.json` + `scripts/minecolonies-smoke.json` are a full example: hut block models, creative inventory with JEI, founding a colony through its GUI, citizens spawning, the build tool preview.
 

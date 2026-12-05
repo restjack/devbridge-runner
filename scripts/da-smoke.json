@@ -92,9 +92,13 @@
       "settle": 1
     },
     {
-      "screen": "Inventory",
-      "optional": true,
-      "note": "JEI returns to the inventory on escape"
+      "key": "e",
+      "settle": 1,
+      "ifScreen": "none",
+      "note": "JEI usually returns to the inventory on escape, sometimes closes it too: reopen"
+    },
+    {
+      "screen": "Inventory"
     },
     {
       "hover": [

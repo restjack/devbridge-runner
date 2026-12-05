@@ -8,7 +8,8 @@ Usage:
     python mctest.py --prep RUN_DIR        (game closed: mute, no tutorial, fixed 1280x720 window)
     python mctest.py SCRIPT.json --port 8611 [--out DIR]   (one script, game already running)
 
-Each step is one object with one verb key (plus optional "note", "optional"):
+Each step is one object with one verb key (plus optional "note", "optional", "stopOnFail",
+"ifScreen": run the step only when that screen is open, else it passes as not needed):
     {"cmd": "give @s minecraft:stone", "expect": "Gave"}  server command as the player
     {"shot": "name"}                                     screenshot, copied into the report folder;
                                                          fails on missing-texture magenta
@@ -99,7 +100,18 @@ def magenta_pixels(png):
     return len(hits), (sum(i % w for i in hits) // len(hits), sum(i // w for i in hits) // len(hits))
 
 
+def screen_matches(cur, want):
+    return cur in ("None", "") if want == "none" else want in cur
+
+
 def run_step(port, step, out, n):
+    if "ifScreen" in step:
+        # run the step only when this screen is open (for GUIs that don't always end up in the same place)
+        ok, r = gb(port, "screen")
+        if not ok:
+            return False, r
+        if not screen_matches(str(r.get("screen")), step["ifScreen"]):
+            return True, f"not needed: screen is {r.get('screen')}"
     if "cmd" in step:
         # "retry": N = keep re-running for up to N seconds until it passes (wait for a condition)
         end = time.time() + step.get("retry", 0)
@@ -143,9 +155,7 @@ def run_step(port, step, out, n):
         if not ok:
             return False, r
         cur = str(r.get("screen"))
-        want = step["screen"]
-        hit = cur in ("None", "") if want == "none" else want in cur
-        return hit, f"screen is {cur}"
+        return screen_matches(cur, step["screen"]), f"screen is {cur}"
     if "wait" in step:
         time.sleep(step["wait"])
         return True, f"waited {step['wait']}s"
