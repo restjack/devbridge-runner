@@ -28,7 +28,7 @@ python mctest.py run minecolonies
 - **Steps**: a command that errors, expected text that never shows, the wrong screen open, a missing button.
 - **Crash**: the client stops answering mid-script.
 - **Missing textures**: every screenshot is scanned for the missing-texture magenta (pure magenta with no green, which real magenta blocks don't have). 64+ pixels fails the step. Opt out per step with `"allowMagenta": true`.
-- **Log scan**: after the game closes, `ERROR`/`FATAL` lines, exception lines and warnings about missing models/textures/resources in `latest.log` are compared to `baselines/<project>-log.txt` (timestamps dropped, numbers normalized). New lines fail the run. The first run creates the baseline; `--accept-log` adds a run's lines to it.
+- **Log scan**: after the game closes, `ERROR`/`FATAL` lines, exception lines and warnings about missing models/textures/resources in `latest.log` are compared to `baselines/<project>-log.txt` (timestamps dropped, numbers normalized). New lines fail the run. The first run whose scripts all pass creates the baseline; `--accept-log` adds a run's lines to it. Only a log written during this run is scanned (a run that dies before the game starts fails instead of scanning an old log). Self-check: `python test_mctest.py`.
 
 ## Setup
 
@@ -52,6 +52,7 @@ Needs Windows (the launcher uses `gradlew.bat` and `taskkill`; the step runner i
    | `port` | devbridge port, one per project so two clients never collide |
    | `devbridgeJar` | The built devbridge jar |
    | `scripts` | Script files from `scripts/` to run |
+   | `logNormalize` | Optional `[[regex, replacement], ...]` applied to log lines before comparing, for noise that changes every run (the MineColonies example folds its random style pack) |
 
    `projects/*.json` (except examples), `baselines/`, `templates/` and `results/` are git-ignored: they are per machine.
 3. **World template** (once per project): `python mctest.py run <name> --scripts <setup script> --make-template`. Starts from a brand-new world, runs the setup script (game mode, time, a flat test area...), and keeps the closed world in `templates/<name>/`. Every later run starts from a copy. Worlds the runner didn't make are moved to `saves-archived-<time>`, never deleted.
@@ -93,7 +94,7 @@ Any step: `"optional": true` (a failure is a SKIP), `"stopOnFail": true` (end th
 ```
 python mctest.py SCRIPT.json --port 8611        # one script against a client you started yourself
 python mctest.py --prep RUN_DIR                  # only the run-folder prep (game closed)
-python mctest.py scanlog LOG BASELINE [--accept] # the log scan on any latest.log
+python mctest.py scanlog LOG BASELINE [--accept] [--project NAME]  # the log scan on any latest.log
 ```
 
 ## Limits

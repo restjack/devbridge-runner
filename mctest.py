@@ -31,6 +31,7 @@ Exit code 1 if any non-optional step failed.
 """
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -43,8 +44,11 @@ from pathlib import Path
 
 def gb(port, *args, timeout=120):
     """One gamebridge call. Returns (ok, parsed-json-or-text)."""
-    p = subprocess.run([sys.executable, "-m", "gamebridge.cli", "--devbridge", str(port), "--json",
-                        *args], capture_output=True, text=True, timeout=timeout)
+    try:
+        p = subprocess.run([sys.executable, "-m", "gamebridge.cli", "--devbridge", str(port), "--json",
+                            *args], capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return False, f"no answer within {timeout}s"
     out = p.stdout.strip()
     try:
         data = json.loads(out.splitlines()[-1]) if out else {}
@@ -204,8 +208,10 @@ def main():
         sp.add_argument("log")
         sp.add_argument("baseline")
         sp.add_argument("--accept", action="store_true")
+        sp.add_argument("--project", help="projects/<name>.json whose logNormalize rules to apply")
         s = sp.parse_args(sys.argv[2:])
-        new, note = scan_log(s.log, s.baseline, s.accept)
+        rules = load_config(s.project).get("logNormalize", []) if s.project else []
+        new, note = scan_log(s.log, s.baseline, s.accept, rules=rules)
         print(note or f"{len(new)} new lines")
         for line in new:
             print("  " + line)
@@ -223,8 +229,11 @@ def main():
         ap.error("script and --port are required")
     script = Path(a.script)
     out = Path(a.out or HERE / "results" / f"{script.stem}-{stamp_now()}")
-    passed, total = run_script(script, a.port, out)
-    sys.exit(0 if passed == total else 1)
+    try:
+        passed, total = run_script(script, a.port, out)
+    except RuntimeError as e:
+        sys.exit(str(e))
+    sys.exit(0 if total and passed == total else 1)
 
 
 # ---------------------------------------------------------------- one-command project run
@@ -297,6 +306,10 @@ def stop_game(port, proc):
     except subprocess.TimeoutExpired:
         # gradle + the client JVM: kill the whole tree
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+        try:
+            proc.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            print(f"warning: game process {proc.pid} still running after taskkill")
 
 
 # Lines worth failing a run over: ERROR/FATAL, bare exception lines, and WARNs that mean broken
@@ -304,10 +317,13 @@ def stop_game(port, proc):
 # per-project baseline, so only NEW problems fail the run.
 BAD_WARN = re.compile(r"missing (block |item )?model|missing resource|missing texture|unable to (load|resolve)"
                       r"|exception loading|failed to load|couldn't load", re.I)
-LOG_LINE = re.compile(r"^\[[^\]]*\] \[([^\]]*)/(\w+)\] (.*)$")
+# NeoForge: "[time] [thread/LEVEL] [logger/]: msg"; vanilla/Fabric: "[time] [thread/LEVEL]: msg"
+LOG_LINE = re.compile(r"^\[[^\]]*\] \[([^\]]*)/(\w+)\]:? (.*)$")
+SIG_MAX = 300   # longer signatures keep 300 readable chars + a hash of the whole line
 
 
-def log_signatures(text):
+def log_signatures(text, rules=()):
+    """rules: [[regex, replacement], ...] from the project config's "logNormalize" (run-to-run noise)."""
     sigs = []
     for line in text.splitlines():
         m = LOG_LINE.match(line)
@@ -315,25 +331,31 @@ def log_signatures(text):
             thread, level, rest = m.groups()
             if not (level in ("ERROR", "FATAL") or (level == "WARN" and BAD_WARN.search(rest))):
                 continue
-            sig = f"{level} {re.sub(r'[0-9]+', '#', thread)}: {rest}"
+            sig = f"{level} {thread}: {rest}"
         elif re.match(r"^[\w.$]+(Exception|Error)\b", line):
             sig = f"EXC {line}"
         else:
             continue
         sig = re.sub(r"@[0-9a-f]{4,}\b", "@#", sig.strip())  # object hashes (Type@1f3d5e)
         sig = re.sub(r"[0-9]+", "#", sig)
-        sig = re.sub(r"/blueprints/([^/]+)/[^/]+/", r"/blueprints/\1/*/", sig)[:300]  # style pack is random per colony
+        for pattern, repl in rules:
+            sig = re.sub(pattern, repl, sig)
+        if len(sig) > SIG_MAX:
+            sig = sig[:SIG_MAX] + " ~" + hashlib.sha1(sig.encode()).hexdigest()[:8]
         if sig not in sigs:
             sigs.append(sig)
     return sigs
 
 
-def scan_log(log, baseline, accept=False):
-    """Returns (new_signatures, note). accept=True (or no baseline yet) writes the baseline instead."""
+def scan_log(log, baseline, accept=False, create=True, rules=()):
+    """Returns (new_signatures, note). accept=True writes the log's lines into the baseline instead;
+    with no baseline yet, create=True makes one (pass False when the run failed: its errors aren't 'known')."""
     log, baseline = Path(log), Path(baseline)
     if not log.is_file():
         return [f"no game log at {log}"], ""
-    sigs = log_signatures(log.read_text(encoding="utf-8", errors="replace"))
+    sigs = log_signatures(log.read_text(encoding="utf-8", errors="replace"), rules)
+    if not baseline.is_file() and not accept and not create:
+        return sigs, f"no baseline yet ({baseline}); not created from a failed run"
     if accept or not baseline.is_file():
         baseline.parent.mkdir(parents=True, exist_ok=True)
         old = set(baseline.read_text(encoding="utf-8").splitlines()) if baseline.is_file() else set()
@@ -350,11 +372,11 @@ def clear_saves(run_dir):
     """Empty saves/: our template copies are deleted, anything else is moved to saves-archived-<time>/."""
     saves = run_dir / "saves"
     saves.mkdir(parents=True, exist_ok=True)
+    archive = run_dir / f"saves-archived-{stamp_now()}"
     for w in [w for w in saves.iterdir() if w.is_dir()]:
         if (w / COPY_MARK).exists():
             shutil.rmtree(w)
         else:
-            archive = run_dir / f"saves-archived-{stamp_now()}"
             archive.mkdir(exist_ok=True)
             shutil.move(str(w), str(archive / w.name))
             print(f"archived world {w.name} to {archive}")
@@ -383,6 +405,17 @@ def save_template(run_dir, tpl):
     return f"world template saved: {tpl / worlds[-1].name}"
 
 
+def config_path(project):
+    return Path(project) if project.endswith(".json") else HERE / "projects" / f"{project}.json"
+
+
+def load_config(project):
+    p = config_path(project)
+    if not p.is_file():
+        sys.exit(f"no {p}: copy projects/<name>.example.json to it and set your paths")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
 def run_project(argv):
     """`mctest.py run <project>`: prep, launch the dev client, enter the world, run the project's
     scripts, close the game, write results/<project>-<time>/summary.md. Config: projects/<name>.json."""
@@ -396,13 +429,14 @@ def run_project(argv):
                     help="start from a brand-new world, run the scripts (use the setup script), "
                          "then keep that world as templates/<project>/ for every later run")
     a = ap.parse_args(argv)
-    cfg_path = Path(a.project) if a.project.endswith(".json") else HERE / "projects" / f"{a.project}.json"
-    if not cfg_path.is_file():
-        sys.exit(f"no {cfg_path}: copy projects/<name>.example.json to it and set your paths")
-    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    cfg_path = config_path(a.project)
+    cfg = load_config(a.project)
     repo, port = Path(cfg["repo"]), int(cfg["port"])
     run_dir = repo / cfg.get("runDir", "run/client")
-    scripts = a.scripts or cfg["scripts"]
+    scripts = [Path(s) if Path(s).is_file() else HERE / "scripts" / s for s in (a.scripts or cfg["scripts"])]
+    missing = [str(s) for s in scripts if not s.is_file()]
+    if missing or not scripts:
+        sys.exit(f"script not found: {', '.join(missing)}" if missing else "no scripts to run")
 
     if gb(port, "ping", timeout=10)[0]:
         sys.exit(f"something already answers on port {port}: close that game first")
@@ -410,10 +444,13 @@ def run_project(argv):
     mods = run_dir / "mods"
     mods.mkdir(parents=True, exist_ok=True)
     jar = Path(cfg["devbridgeJar"])
-    if not (mods / jar.name).exists():
+    if not jar.is_file():
+        sys.exit(f"devbridgeJar not found: {jar}")
+    dest = mods / jar.name
+    if not dest.exists() or (dest.stat().st_size, int(dest.stat().st_mtime)) != (jar.stat().st_size, int(jar.stat().st_mtime)):
         for old in mods.glob("devbridge-*.jar"):
-            old.unlink()  # a different devbridge version: two copies would crash on duplicate mod id
-        shutil.copy2(jar, mods / jar.name)
+            old.unlink()  # another devbridge version or an old build: two copies would crash on duplicate mod id
+        shutil.copy2(jar, dest)
         print(f"installed {jar.name} into {mods}")
     prep(run_dir)
     tpl = HERE / "templates" / cfg_path.stem
@@ -425,14 +462,16 @@ def run_project(argv):
         print(f"no world template ({tpl}); using saves/ as is. Make one: "
               f"run {cfg_path.stem} --scripts <setup script> --make-template")
 
-    out =HERE / "results" / f"{cfg_path.stem}-{stamp_now()}"
+    out = HERE / "results" / f"{cfg_path.stem}-{stamp_now()}"
     out.mkdir(parents=True, exist_ok=True)
     log = out / "game.log"
-    env = dict(os.environ, JAVA_TOOL_OPTIONS=f"-Ddevbridge.port={port}")
+    java_opts = " ".join(filter(None, [os.environ.get("JAVA_TOOL_OPTIONS"), f"-Ddevbridge.port={port}"]))
+    env = dict(os.environ, JAVA_TOOL_OPTIONS=java_opts)
     if cfg.get("javaHome"):
         env["JAVA_HOME"] = cfg["javaHome"]
     task = cfg.get("gradleTask", "runClient")
     print(f"launching {task} in {repo} (log: {log})")
+    started = time.time()
     with open(log, "w", encoding="utf-8") as lf:
         proc = subprocess.Popen(["cmd", "/c", str(repo / "gradlew.bat"), task, "--no-daemon", "--console=plain"],
                                 cwd=repo, env=env, stdout=lf, stderr=subprocess.STDOUT)
@@ -446,10 +485,12 @@ def run_project(argv):
             results.append(("(launch)", 0, 1, why))
         else:
             print(f"in world {why!r}")
-            for s in scripts:
-                sp = Path(s) if Path(s).is_file() else HERE / "scripts" / s
-                passed, total = run_script(sp, port, out / sp.stem)
-                results.append((sp.name, passed, total, ""))
+            for sp in scripts:
+                try:
+                    passed, total = run_script(sp, port, out / sp.stem)
+                    results.append((sp.name, passed, total, ""))
+                except Exception as e:  # bad JSON, client gone: record it, keep the summary
+                    results.append((sp.name, 0, 1, f"{type(e).__name__}: {e}"))
                 if not gb(port, "ping", timeout=10)[0]:
                     results.append(("(game died)", 0, 1, "client stopped answering; see the script report"))
                     break
@@ -459,19 +500,21 @@ def run_project(argv):
         else:
             stop_game(port, proc)
 
+    scripts_ok = bool(results) and all(t and p == t for _, p, t, _ in results)
     if a.make_template:
-        if results and all(p == t for _, p, t, _ in results) and proc.poll() is not None:
+        if scripts_ok and proc.poll() is not None:
             note_tpl = save_template(run_dir, tpl)
         else:
             note_tpl = "template NOT saved: the run failed or the game is still open"
         print(note_tpl)
 
-    latest =run_dir / "logs" / "latest.log"
-    if latest.is_file():
+    latest = run_dir / "logs" / "latest.log"
+    if latest.is_file() and latest.stat().st_mtime >= started:   # an older run's log would lie
         shutil.copy2(latest, out / "latest.log")
-    new, note = scan_log(out / "latest.log", HERE / "baselines" / f"{cfg_path.stem}-log.txt", a.accept_log)
+    new, note = scan_log(out / "latest.log", HERE / "baselines" / f"{cfg_path.stem}-log.txt", a.accept_log,
+                         create=scripts_ok, rules=cfg.get("logNormalize", []))
 
-    good = all(p == t for _, p, t, _ in results) and not new
+    good = scripts_ok and not new
     md = [f"# {cfg_path.stem} run — {out.name}", "", f"**{'PASS' if good else 'FAIL'}**", "",
           "| Script | Passed | Report |", "|---|---|---|"]
     for name, p, t, why in results:
@@ -494,16 +537,18 @@ def run_project(argv):
 
 
 def run_script(script, port, out):
-    """Run one step script against an already-running client. Returns (passed, total)."""
+    """Run one step script against an already-running client. Returns (passed, total).
+    Raises RuntimeError when no client answers."""
     script = Path(script)
     steps = json.loads(script.read_text(encoding="utf-8"))["steps"]
     stamp = stamp_now()
+    started = time.time()
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
 
     ok, ping = gb(port, "ping", timeout=15)
     if not ok:
-        sys.exit(f"no devbridge on port {port}: {ping}")
+        raise RuntimeError(f"no devbridge on port {port}: {ping}")
 
     rows, failed = [], 0
     for n, step in enumerate(steps, 1):
@@ -522,9 +567,10 @@ def run_script(script, port, out):
             break
         if not good and "could not connect" in str(detail):
             # The game is gone (crashed or closed): every later step would fail the same way.
-            crash = sorted(Path(ping.get("gameDir", ".")).glob("crash-reports/crash-*.txt"))
-            note = f"game stopped answering; newest crash report: {crash[-1]}" if crash else \
-                "game stopped answering (no crash report)"
+            crash = sorted((c for c in Path(ping.get("gameDir", ".")).glob("crash-reports/crash-*.txt")
+                            if c.stat().st_mtime >= started), key=lambda c: c.stat().st_mtime)
+            note = f"game stopped answering; crash report: {crash[-1]}" if crash else \
+                "game stopped answering (no crash report from this script)"
             rows.append({"n": n + 1, "step": {"note": "ABORTED"}, "result": "FAIL", "detail": note,
                          "seconds": 0})
             failed += 1
@@ -538,7 +584,7 @@ def run_script(script, port, out):
           f"Result: **{len(rows) - failed}/{len(rows)} passed**", "",
           "| # | Result | Step | Detail |", "|---|---|---|---|"]
     for r in rows:
-        step = r["step"].get("note") or json.dumps(r["step"])
+        step = json.dumps(r["step"]).replace("|", "\\|")
         detail = r["detail"].replace("|", "\\|").replace("\n", " ")[:160]
         if r["detail"].endswith(".png"):
             detail = f"![{r['detail']}]({r['detail']})"

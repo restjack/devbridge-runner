@@ -6,6 +6,7 @@
   "javaHome": "C:/jdks/jdk-25",
   "port": 8611,
   "devbridgeJar": "C:/dev/devbridge/build/libs/devbridge-26.1.2-0.6.0.jar",
+  "logNormalize": [["/blueprints/([^/]+)/[^/]+/", "/blueprints/\\1/*/"]],
   "scripts": [
     "minecolonies-smoke.json"
   ]
