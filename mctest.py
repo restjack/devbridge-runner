@@ -21,7 +21,7 @@ Each step is one object with one verb key (plus optional "note", "optional", "st
                                                          "fromSlot": n = x,y relative to that slot;
                                                          "button": 1 right, "shift": true
     {"key": "escape"}                                    real keypress
-    {"use": true}                                        right-click with the held item
+    {"use": true}                                        right-click with the held item ("holdKey": "left.shift" = Shift-right-click)
     {"screen": "CreateWorldScreen"}                      assert open screen class contains this
                                                          ("none" = no screen open)
     {"wait": 2}                                          seconds
@@ -350,7 +350,15 @@ def run_step(port, step, out, n, ctx=None):
         time.sleep(step.get("settle", 1))
         return ok, r if not ok else json.dumps(r)[:200]
     if "use" in step:
-        ok, r = gb(port, "use")
+        held = step.get("holdKey")   # e.g. "left.shift" = Shift-right-click (sneak-use)
+        if held:
+            gb(port, "key", held, "--down")
+            time.sleep(step.get("holdSettle", 0.5))
+        try:
+            ok, r = gb(port, "use")
+        finally:
+            if held:
+                gb(port, "key", held, "--up")
         time.sleep(step.get("settle", 1))
         return ok, r if not ok else json.dumps(r)[:200]
     if "screen" in step:
